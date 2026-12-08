@@ -1,0 +1,29 @@
+.search {
+  gap: 4px;
+  padding-inline: 14px 0;
+}
+
+.search-submit {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+}
+
+.search-submit:hover { background: var(--line); }
+.search-submit:focus-visible { outline-offset: -3px; }
+
+.horizontal-nav {
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 4px;
+  scrollbar-color: var(--muted) transparent;
+}
+
+.horizontal-nav a:focus-visible { outline-offset: -3px; }
+.categories a.selected:focus-visible { outline-color: white; }
+.date-tile strong { font-variant-numeric: tabular-nums; }

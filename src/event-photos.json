@@ -1,0 +1,64 @@
+{
+  "turgenev-zhivye-moshchi": {
+    "file": "/event-images/turgenev-zhivye-moshchi.jpg",
+    "url": "https://rzndrama.ru/api/media/file/2-1-1200x630.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  "smert-don-kihota": {
+    "file": "/event-images/smert-don-kihota.jpg",
+    "url": "https://rzndrama.ru/api/media/file/%D0%94%D0%BE%D0%BD%202-3-1200x630.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  "sevilskiy-ciryulnik": {
+    "file": "/event-images/sevilskiy-ciryulnik.jpg",
+    "url": "https://rzndrama.ru/api/media/file/KornPhoto-47-1200x630.jpg",
+    "width": 1200,
+    "height": 630
+  },
+  "anna-asti-tsaritsa": {
+    "file": "/event-images/anna-asti-tsaritsa.webp",
+    "url": "https://rzn.kassy.ru/media/24/2458b08773ab45bfebae642f72fd4c4f-7910_src.jpg",
+    "width": 1240,
+    "height": 760
+  },
+  "piter-pen-ledovoe-shou": {
+    "file": "/event-images/piter-pen-ledovoe-shou.webp",
+    "url": "https://cdn.kassir.ru/rzn/poster_630_420/1e/1ea8f0ff4d7df3775bf7f9a2db77c21b.jpg",
+    "width": 1500,
+    "height": 1000
+  },
+  "kolotun-i-volshebnoe-korolevstvo": {
+    "file": "/event-images/kolotun-i-volshebnoe-korolevstvo.jpg",
+    "url": "https://glz.xn----jtbhhqcetr1b.xn--p1ai/storage/app/uploads/public/6ad/1d5/d32/thumb_600_400_600_0_0_crop.jpg",
+    "portrait": true,
+    "width": 400,
+    "height": 600
+  },
+  "rozhdenie-imperii": {
+    "file": "/event-images/rozhdenie-imperii.jpg",
+    "url": "https://glz.xn----jtbhhqcetr1b.xn--p1ai/storage/app/uploads/public/6ad/1d0/ee0/thumb_599_400_600_0_0_crop.jpg",
+    "portrait": true,
+    "width": 400,
+    "height": 600
+  },
+  "master-klass-rakushki": {
+    "file": "/event-images/master-klass-rakushki.webp",
+    "url": "https://molrzn.ru/upload/iblock/500/ge5d8a7gjsvt030dm0gy900w74colago.webp",
+    "width": 460,
+    "height": 320
+  },
+  "otkrytie-nablyudeniya": {
+    "file": "/event-images/otkrytie-nablyudeniya.webp",
+    "url": "https://molrzn.ru/upload/iblock/211/23fft7djo8wffszisjira66xcr4tsk5h.webp",
+    "width": 460,
+    "height": 320
+  },
+  "romansy-i-napevy": {
+    "file": "/event-images/romansy-i-napevy.webp",
+    "url": "https://rznfilarmonia.ru/upload/iblock/d42/d42bf8a178d0a0007f448aae7dd9c5f5.jpg",
+    "width": 800,
+    "height": 500
+  }
+}
