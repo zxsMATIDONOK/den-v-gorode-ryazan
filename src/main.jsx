@@ -10,8 +10,9 @@ import './style.css';
 import './navigation.css';
 
 const icons = { music: Mic2, theatre: Theater, art: Image, film: Clapperboard, workshop: Palette, city: Sparkles, family: BookOpen, show: Sparkles };
-const pathname = location.pathname.replace(/\/$/, '') || '/';
-const path = pathname === '/index.html' ? '/' : pathname;
+const pathPrefix = import.meta.env.BASE_URL.slice(0, -1);
+const path = location.pathname.slice(pathPrefix.length).replace(/\/(?:index\.html)?$/, '') || '/';
+const routeUrl = (route) => pathPrefix + route + (pathPrefix && route !== '/' ? '/' : '');
 const pages = new Set(['/', '/catalog', '/calendar', '/venues', '/saved']);
 const params = new URLSearchParams(location.search);
 const currentDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' }).format(new Date());
@@ -25,7 +26,7 @@ const price = (value) => value ? value.toLocaleString('ru-RU') + ' ₽' : 'Бе�
 const eventPrice = (event) => event.price_label || (event.price < 0 ? 'Цена не указана' : price(event.price));
 const catalogUrl = (values = {}) => {
   const search = new URLSearchParams(Object.entries(values).filter(([, value]) => value));
-  return search.size ? '/catalog?' + search : '/catalog';
+  return routeUrl('/catalog') + (search.size ? '?' + search : '');
 };
 
 function offsetDate(days, key = currentDay) {
@@ -41,15 +42,15 @@ function Poster({ image, media, className = '', priority = false, labelIllustrat
   const photoClass = showPhoto ? (media.portrait ? ' has-photo portrait-photo' : ' has-photo') : '';
   return <div className={'poster ' + className + photoClass}
     style={{ '--col': image % 2, '--row': Math.floor(image / 2) }}>
-    {showPhoto && <img src={photo} className="poster-photo" alt="" width={media.width} height={media.height} loading={priority ? 'eager' : 'lazy'}
+    {showPhoto && <img src={pathPrefix + photo} className="poster-photo" alt="" width={media.width} height={media.height} loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined} decoding="async" onError={() => setFailedPhoto(photo)} />}
     {labelIllustration && !showPhoto && <span className="card-badge">Иллюстрация</span>}
   </div>;
 }
 
 function Logo() {
-  return <a className="logo" href="/" aria-label="День в городе, главная">
-    <img src="/brand.svg" alt="" width="40" height="40" /><span>день <span>в городе</span></span>
+  return <a className="logo" href={routeUrl('/')} aria-label="День в городе, главная">
+    <img src={pathPrefix + '/brand.svg'} alt="" width="40" height="40" /><span>день <span>в городе</span></span>
   </a>;
 }
 
@@ -73,21 +74,21 @@ function Header({ categories, count, activeCategory }) {
     <div className="wrap topbar">
       <Logo />
       <span className="city"><MapPin size={17} aria-hidden="true" />Рязань</span>
-      <form className="search" role="search" action="/catalog">
+      <form className="search" role="search" action={routeUrl('/catalog')}>
         <input name="q" defaultValue={params.get('q') || ''} type="search" aria-label="Поиск событий и площадок" placeholder="События и площадки" />
         <button className="search-submit" type="submit" aria-label="Найти события"><Search size={20} aria-hidden="true" /></button>
       </form>
       <nav className="tools" aria-label="Разделы">
-        <a className={path === '/calendar' ? 'tool current' : 'tool'} href="/calendar" aria-current={path === '/calendar' ? 'page' : undefined}
+        <a className={path === '/calendar' ? 'tool current' : 'tool'} href={routeUrl('/calendar')} aria-current={path === '/calendar' ? 'page' : undefined}
           aria-label="Календарь" title="Календарь"><CalendarDays size={21} aria-hidden="true" /></a>
-        <a className={path === '/saved' ? 'tool current' : 'tool'} href="/saved" aria-current={path === '/saved' ? 'page' : undefined}
+        <a className={path === '/saved' ? 'tool current' : 'tool'} href={routeUrl('/saved')} aria-current={path === '/saved' ? 'page' : undefined}
           aria-label={'Избранное' + (count ? ', событий: ' + count : '')} title="Избранное">
           <Heart size={22} aria-hidden="true" />{count > 0 && <span className="counter" aria-hidden="true">{count}</span>}
         </a>
       </nav>
     </div>
     <nav ref={categoryNav} className="wrap categories horizontal-nav" aria-label="Категории мероприятий">
-      <a className={allEventsSelected ? 'selected' : ''} href="/catalog"
+      <a className={allEventsSelected ? 'selected' : ''} href={routeUrl('/catalog')}
         aria-current={catalog && allEventsSelected ? 'page' : undefined}>Все события</a>
       {categories.map(({ id, label: name }) => {
         const Icon = icons[id] || Ticket;
@@ -96,7 +97,7 @@ function Header({ categories, count, activeCategory }) {
           <Icon size={17} aria-hidden="true" />{name}
         </a>;
       })}
-      <a className={path === '/venues' ? 'selected' : ''} href="/venues" aria-current={path === '/venues' ? 'page' : undefined}><MapPin size={17} aria-hidden="true" />Площадки</a>
+      <a className={path === '/venues' ? 'selected' : ''} href={routeUrl('/venues')} aria-current={path === '/venues' ? 'page' : undefined}><MapPin size={17} aria-hidden="true" />Площадки</a>
     </nav>
   </header>;
 }
@@ -112,10 +113,10 @@ function Footer({ categories }) {
         <nav className="footer-nav" aria-label="Разделы в подвале">
           <h2>Разделы</h2>
           <ul>
-            <li><a href="/catalog">Все события</a></li>
-            <li><a href="/calendar">Календарь</a></li>
-            <li><a href="/venues">Площадки</a></li>
-            <li><a href="/saved">Избранное</a></li>
+            <li><a href={routeUrl('/catalog')}>Все события</a></li>
+            <li><a href={routeUrl('/calendar')}>Календарь</a></li>
+            <li><a href={routeUrl('/venues')}>Площадки</a></li>
+            <li><a href={routeUrl('/saved')}>Избранное</a></li>
             <li><a href={catalogUrl({ free: '1' })}>Бесплатные события</a></li>
           </ul>
         </nav>
@@ -134,7 +135,7 @@ function Footer({ categories }) {
 function DateStrip({ events }) {
   const eventDays = new Set(events.map((event) => event.date));
   return <nav className="date-strip horizontal-nav" aria-label="Быстрый выбор даты">
-    <a className="date-tile all-days active" href="/catalog"><CalendarDays size={18} aria-hidden="true" />Все даты</a>
+    <a className="date-tile all-days active" href={routeUrl('/catalog')}><CalendarDays size={18} aria-hidden="true" />Все даты</a>
     {Array.from({ length: 7 }, (_, index) => {
       const key = offsetDate(index);
       const hasEvents = eventDays.has(key);
@@ -144,7 +145,7 @@ function DateStrip({ events }) {
         {hasEvents && <i aria-hidden="true" />}
       </a>;
     })}
-    <a className="date-tile calendar-link" href="/calendar"><CalendarDays size={19} aria-hidden="true" /><span>Календарь</span></a>
+    <a className="date-tile calendar-link" href={routeUrl('/calendar')}><CalendarDays size={19} aria-hidden="true" /><span>Календарь</span></a>
   </nav>;
 }
 
@@ -162,7 +163,7 @@ function EventGrid({ events, saved, toggle }) {
   const portraitGrid = events.length > 0 && events.every((event) => event.media?.portrait);
   return <div className={portraitGrid ? 'event-grid portrait-grid' : 'event-grid'}>{events.map((event) => (
     <article className="event-card" key={event.id}>
-      <a className="card-content" href={'/event/' + event.id} aria-labelledby={'title-' + event.id}>
+      <a className="card-content" href={routeUrl('/event/' + event.id)} aria-labelledby={'title-' + event.id}>
         <div className="card-image">
           <Poster image={event.image} media={event.media} />
           {event.age >= 0 && <span className="age-badge">{event.age}+</span>}
@@ -194,7 +195,7 @@ function Home({ events, saved, toggle }) {
       <DateStrip events={events} />
     </section>
     {featured && <section className={'showcase' + (previews.length ? ' with-previews' : '')} aria-label="В центре внимания">
-      <a className="feature" href={'/event/' + featured.id} aria-labelledby="feature-title">
+      <a className="feature" href={routeUrl('/event/' + featured.id)} aria-labelledby="feature-title">
         <div className="feature-art"><Poster image={featured.image} media={featured.media} priority /></div>
         <div className="feature-copy">
           <p className="feature-label"><Sparkles size={15} aria-hidden="true" /> В центре внимания</p>
@@ -208,7 +209,7 @@ function Home({ events, saved, toggle }) {
         {featured.age >= 0 && <span className="age-badge">{featured.age}+</span>}
       </a>
       {previews.length > 0 && <div className="feature-previews">
-        {previews.map((event) => <a className="preview-card" key={event.id} href={'/event/' + event.id}>
+        {previews.map((event) => <a className="preview-card" key={event.id} href={routeUrl('/event/' + event.id)}>
           <Poster image={event.image} media={event.media} />
           <div className="preview-copy">
             <p className="preview-category">{event.categoryName}</p>
@@ -219,10 +220,10 @@ function Home({ events, saved, toggle }) {
       </div>}
     </section>}
     {otherEvents.length > 0 && <section className="listing">
-      <div className="section-heading"><h2>Ближайшие события</h2><a className="button quiet" href="/catalog">Все события</a></div>
+      <div className="section-heading"><h2>Ближайшие события</h2><a className="button quiet" href={routeUrl('/catalog')}>Все события</a></div>
       <EventGrid events={otherEvents} saved={saved} toggle={toggle} />
     </section>}
-    {!upcoming.length && <Empty title="Пока нет ближайших событий" text="Все опубликованные события можно посмотреть в каталоге." href="/catalog" action="Открыть каталог" />}
+    {!upcoming.length && <Empty title="Пока нет ближайших событий" text="Все опубликованные события можно посмотреть в каталоге." href={routeUrl('/catalog')} action="Открыть каталог" />}
   </>;
 }
 
@@ -241,7 +242,7 @@ function StatusPage({ code }) {
     <p className="status-code">{code}</p>
     <h1 id="status-title">{title}</h1>
     <p>{forbidden ? 'Эта страница недоступна. Вы можете вернуться к афише.' : 'Проверьте адрес или вернитесь к афише.'}</p>
-    <a className="button primary" href="/">На главную</a>
+    <a className="button primary" href={routeUrl('/')}>На главную</a>
   </section>;
 }
 
@@ -339,7 +340,7 @@ function VenueList({ venues, events }) {
 
 function EventDetail({ event, saved, toggle }) {
   return <article className="inner-page detail">
-    <a href="/catalog" className="back"><ArrowLeft size={17} /> Все события</a>
+    <a href={routeUrl('/catalog')} className="back"><ArrowLeft size={17} /> Все события</a>
     <div className="detail-grid">
       <div className="detail-copy">
         <div className="detail-meta"><span>{event.categoryName}</span>{event.age >= 0 && <span>{event.age}+</span>}</div>
@@ -382,7 +383,7 @@ function App() {
   });
 
   useEffect(() => {
-    fetch('/api/catalog').then((response) => {
+    fetch(pathPrefix ? pathPrefix + '/catalog.json' : '/api/catalog').then((response) => {
       if (!response.ok) throw new Error('Catalog unavailable');
       return response.json();
     }).then(({ categories, venues, events }) => {
@@ -427,7 +428,7 @@ function App() {
     else if (path === '/saved') content = <section className="inner-page">
       <h1>Избранное<span className="title-dot">.</span></h1>
       {savedEvents.length ? <EventGrid events={savedEvents} saved={saved} toggle={toggle} /> :
-        <Empty icon={Heart} title="Пока ничего не сохранено" text="Нажмите на сердце рядом с событием, и оно появится здесь." href="/catalog" action="Открыть каталог" />}
+        <Empty icon={Heart} title="Пока ничего не сохранено" text="Нажмите на сердце рядом с событием, и оно появится здесь." href={routeUrl('/catalog')} action="Открыть каталог" />}
     </section>;
     else content = <StatusPage code={404} />;
   }
