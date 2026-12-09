@@ -2,17 +2,21 @@ import { mkdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { categories, events, venues } from './catalog-data.mjs';
+import { startLiveCatalog } from './live-catalog-refresh.mjs';
+import { liveSources } from './live-catalog-sources.mjs';
+import { createLiveStore } from './live-catalog-store.mjs';
 
 const dataDirectory = new URL('./data/', import.meta.url);
 const pages = new Set(['/', '/index.html', '/catalog', '/calendar', '/venues', '/saved']);
 const demoEvents = ['signal-live', 'red-thread', 'light-study', 'second-frame', 'clay-and-form', 'open-yard'];
 const demoVenues = ['signal', 'scene', 'contour', 'frame', 'forma', 'yard'];
 
-function openCatalog() {
-  mkdirSync(dataDirectory, { recursive: true });
-  const db = new DatabaseSync(new URL('afisha.sqlite', dataDirectory));
+function openCatalog(inMemory) {
+  if (!inMemory) mkdirSync(dataDirectory, { recursive: true });
+  const db = new DatabaseSync(inMemory ? ':memory:' : fileURLToPath(new URL('afisha.sqlite', dataDirectory)));
 
   try {
     db.exec(`
@@ -60,13 +64,24 @@ function openCatalog() {
 }
 
 function catalogApi(server) {
-  const db = openCatalog();
-  server.httpServer?.once('close', () => db.close());
+  const testing = server.config.mode === 'test';
+  const db = openCatalog(testing);
+  const store = createLiveStore(db);
+  const stopRefresh = !(testing || server.config.mode === 'snapshot') && server.httpServer ? startLiveCatalog({ sources: liveSources, store, seedEvents: events }) : null;
+  server.httpServer?.once('close', () => {
+    stopRefresh?.();
+    db.close();
+  });
 
-  const listCategories = db.prepare('SELECT * FROM categories WHERE EXISTS (SELECT 1 FROM events WHERE category = categories.id) ORDER BY rowid');
+  db.exec(`CREATE TEMP VIEW catalog_events AS
+    SELECT id, title, category, venue_id, day_offset, time, price, age, image, subtitle, description,
+      scheduled_date, source_url, price_label, image_url FROM live_events
+    UNION ALL SELECT id, title, category, venue_id, day_offset, time, price, age, image, subtitle, description,
+      scheduled_date, source_url, price_label, NULL FROM events WHERE NOT EXISTS (SELECT 1 FROM live_events WHERE id = events.id)`);
+  const listCategories = db.prepare('SELECT * FROM categories WHERE EXISTS (SELECT 1 FROM catalog_events WHERE category = categories.id) ORDER BY rowid');
   const listVenues = db.prepare('SELECT * FROM venues ORDER BY rowid');
-  const listEvents = db.prepare('SELECT * FROM events ORDER BY scheduled_date, day_offset, time, id');
-  const findEvent = db.prepare('SELECT 1 FROM events WHERE id = ?');
+  const listEvents = db.prepare('SELECT * FROM catalog_events ORDER BY scheduled_date, day_offset, time, id');
+  const findEvent = db.prepare('SELECT 1 FROM catalog_events WHERE id = ?');
 
   server.middlewares.use((request, response, next) => {
     if (request.url?.split('?')[0] !== '/api/catalog') return next();
@@ -103,8 +118,8 @@ function catalogApi(server) {
         response.writeHead(302, { Location: '/404', 'Cache-Control': 'no-store' }).end();
         return;
       }
-      if (pages.has(path) || (path.startsWith('/event/') && findEvent.get(path.slice(7)))) return next();
       try {
+        if (pages.has(path) || (path.startsWith('/event/') && findEvent.get(path.slice(7)))) return next();
         const template = await readFile(indexFile, 'utf-8');
         const html = isDev ? await server.transformIndexHtml('/index.html', template, request.originalUrl) : template;
         response.statusCode = path === '/403' ? 403 : 404;

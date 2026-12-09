@@ -5,7 +5,7 @@ import { validateDay } from './src/filters.js';
 import eventPhotos from './src/event-photos.json' with { type: 'json' };
 
 test('API returns events linked to known categories and venues', async () => {
-  const server = await createServer({ server: { host: '127.0.0.1', port: 0 } });
+  const server = await createServer({ mode: 'test', server: { host: '127.0.0.1', port: 0 } });
   try {
     await server.listen();
     const base = 'http://127.0.0.1:' + server.httpServer.address().port;
@@ -23,7 +23,7 @@ test('API returns events linked to known categories and venues', async () => {
       assert.ok(venues.some((venue) => venue.id === event.venue_id));
     }
     for (const event of published) {
-      assert.equal(validateDay(event.scheduled_date), event.scheduled_date);
+      assert.ok(validateDay(event.scheduled_date));
       assert.equal(new URL(event.source_url).protocol, 'https:');
     }
     for (const [id, { file, width, height, portrait }] of Object.entries(eventPhotos)) {

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { createServer } from 'vite';
 
 const server = await createServer({
+  mode: 'snapshot',
   server: { host: '127.0.0.1', port: 0, watch: null },
 });
 let catalog;

@@ -3,6 +3,10 @@ export const venues = [
   ['kinolux-bars', 'Кинолюкс в ТЦ «Барс»', 'Кинотеатр', 3, 'Рязань, Московское ш., 5А.'],
   ['pozhalostin-art-museum', 'Рязанский художественный музей им. И. П. Пожалостина', 'Музей', 2, 'Рязань, ул. Свободы, 57.'],
   ['pozhalostin-house-museum', 'Дом-музей И. П. Пожалостина', 'Музей', 2, 'Рязань, Солотча, ул. Порядок, 76.'],
+  ['mimd-ryazan', 'Музей истории молодёжного движения', 'Музей', 2, 'Рязань, ул. Свободы, 79.'],
+  ['ivanov-gallery', 'Картинная галерея «Виктор Иванов и земля Рязанская»', 'Галерея', 2, 'Рязань, Первомайский просп., 14.'],
+  ['madagascar-ryazan', 'Страна Мадагаскария', 'Семейный парк', 5, 'Рязань, Первомайский просп., 70, корп. 1, ТРЦ «Виктория Плаза», 4-й этаж.'],
+  ['vdnh-ryazan', 'Рязанская ВДНХ', 'Выставочная площадка', 5, 'Рязань, территория Рязанской ВДНХ.'],
 ];
 
 export const events = [
@@ -75,5 +79,33 @@ export const events = [
     subtitle: 'Работы Андрея Киселя',
     description: 'В Доме-музее Пожалостина покажут около сорока работ Андрея Киселя, среди которых пейзажи, портреты и натюрморты. Открытие продлится до 15:00.',
     sourceUrl: 'https://molrzn.ru/events/otkrytie-vystavki-nablyudeniya/',
+  },
+  {
+    id: 'novogodniy-grattazh', title: 'Новогодний мастер-класс по граттажу', category: 'workshop', venueId: 'mimd-ryazan',
+    date: '2026-12-17', time: '18:30', price: 0, age: 6, image: 2,
+    subtitle: 'Графика в технике процарапывания',
+    description: 'Участники создадут собственный рисунок, процарапывая линии на тёмном покрытии. Материалы предоставляет музей.',
+    sourceUrl: 'https://molrzn.ru/events/novogodniy-master-klass-po-grattazhu/',
+  },
+  {
+    id: 'ekho-vremen', title: 'Открытие выставки «Эхо времён»', category: 'art', venueId: 'ivanov-gallery',
+    date: '2026-12-18', time: '16:00', price: 0, age: 6, image: 2,
+    subtitle: 'Художественное стекло Юлии Мерзликиной',
+    description: 'На открытии покажут работы Юлии Мерзликиной. В экспозиции представлены произведения в техниках выдувания, моллирования и фьюзинга стекла.',
+    sourceUrl: 'https://molrzn.ru/events/otkrytie-vystavki-zasluzhennogo-khudozhnika-rf-yulii-merzlikinoy-ekho-vremyen-/',
+  },
+  {
+    id: 'yolka-madagaskariya', title: 'Новогодняя ёлка с Дедом Морозом и Снегурочкой', category: 'family', venueId: 'madagascar-ryazan',
+    date: '2026-12-20', time: '16:00', price: 1850, priceLabel: 'от 1 850 ₽', age: 0, image: 5,
+    subtitle: 'Интерактивный утренник',
+    description: 'Детей ждут игры с Дедом Морозом, Снегурочкой и Эльфом. Программа длится час. По информации организатора, билет приобретается на ребёнка.',
+    sourceUrl: 'https://rzn.kassir.ru/detyam/ded-moroz-i-snegurochka-priglashayut-na-novogodnyuyu-elku',
+  },
+  {
+    id: 'konki-vnimanie-marsh', title: 'Фестиваль «Коньки, внимание, марш!»', category: 'city', venueId: 'vdnh-ryazan',
+    date: '2026-12-12', time: '11:00', price: 0, age: 0, image: 5,
+    subtitle: 'Открытие зимнего сезона на ВДНХ',
+    description: 'В программе фестиваля концерты, мастер-классы и развлечения для детей. Режим работы катка зависит от погоды.',
+    sourceUrl: 'https://events62.ru/event/festival-konki-vnimanie-marsh-6918',
   },
 ];

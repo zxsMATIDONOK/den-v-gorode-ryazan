@@ -2,14 +2,12 @@
   "name": "afisha",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=22.13"
-  },
+  "engines": { "node": ">=22.13" },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test catalog.test.mjs src/filters.test.js",
+    "test": "node --test catalog.test.mjs live-catalog.test.mjs live-catalog-sources.test.mjs src/filters.test.js",
     "build:pages": "vite build --base=/den-v-gorode-ryazan/ --outDir docs --emptyOutDir && node build-pages.mjs"
   },
   "dependencies": {

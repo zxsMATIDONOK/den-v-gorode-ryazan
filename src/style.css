@@ -164,6 +164,9 @@ h2 { font-size: clamp(1.9rem, 3.1vw, 3rem); font-weight: 760; letter-spacing: -.
 .check input { width: 17px; height: 17px; accent-color: var(--accent); }
 .filters .reset { background: var(--paper); }
 .results { margin: 19px 0 14px; color: var(--muted); }
+.past-event { align-self: flex-start; color: var(--muted); font-size: .85rem; }
+.catalog-archive { margin-top: 24px; }
+.catalog-archive summary { width: fit-content; margin-bottom: 14px; cursor: pointer; font-weight: 650; }
 .empty { display: grid; justify-items: center; gap: 12px; padding: 45px 16px; border: 1px dashed #a9afc9; border-radius: 15px; text-align: center; }
 main > .empty { margin-top: 48px; }
 .empty h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); }
@@ -209,6 +212,8 @@ main > .empty { margin-top: 48px; }
 .detail-poster.has-photo { aspect-ratio: auto; container-type: normal; }
 .detail-poster.portrait-photo { width: min(100%, 360px); justify-self: center; }
 .detail-poster .poster-photo { position: static; height: auto; }
+.detail-poster.photo-without-size { aspect-ratio: 16 / 9; }
+.detail-poster.photo-without-size .poster-photo { position: absolute; height: 100%; object-fit: contain; }
 .detail-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .detail-info { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 14px 20px; margin: 22px 0 18px; padding-block: 15px; border-block: 1px solid var(--line); }
 .detail-info dt { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .9rem; }
@@ -219,6 +224,13 @@ main > .empty { margin-top: 48px; }
 .about-event { grid-area: about; }
 .about-event h2 { font-size: clamp(1.45rem, 2.4vw, 2rem); }
 .about-event p { margin-top: 10px; font-size: 1.05rem; }
+.event-schedule { margin-bottom: 32px; }
+.schedule-day { margin-top: 14px; }
+.schedule-day h3 { font-size: 1rem; }
+.schedule-slots { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 8px 0 0; list-style: none; }
+.schedule-slots li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.schedule-slots li time { font-weight: 700; }
+.schedule-slots a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 
 .site-footer { margin-top: 65px; background: var(--dark); color: #f7f7ff; }
 .footer-main { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr) minmax(0, 1.2fr); gap: 28px 32px; padding-block: 38px 30px; }

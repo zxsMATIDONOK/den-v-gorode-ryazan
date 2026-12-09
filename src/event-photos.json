@@ -60,5 +60,30 @@
     "url": "https://rznfilarmonia.ru/upload/iblock/d42/d42bf8a178d0a0007f448aae7dd9c5f5.jpg",
     "width": 800,
     "height": 500
+  },
+  "novogodniy-grattazh": {
+    "file": "/event-images/novogodniy-grattazh.webp",
+    "url": "https://molrzn.ru/upload/iblock/2ee/qb3n08nhdha0dje0jmba6cpvhmlz9k6u.webp",
+    "width": 460,
+    "height": 320
+  },
+  "ekho-vremen": {
+    "file": "/event-images/ekho-vremen.webp",
+    "url": "https://molrzn.ru/upload/iblock/b24/3h2q48j38c02cspzh2fmrenpidvzscjg.webp",
+    "width": 460,
+    "height": 320
+  },
+  "yolka-madagaskariya": {
+    "file": "/event-images/yolka-madagaskariya.jpg",
+    "url": "https://cdn.kassir.ru/rzn/poster_630_420/ca/ca5addf2d2948a4f9dea4d4f4242c9d2.jpg",
+    "width": 2400,
+    "height": 1600
+  },
+  "konki-vnimanie-marsh": {
+    "file": "/event-images/konki-vnimanie-marsh.jpg",
+    "url": "https://events62.ru/media/events/f051a4630f76d80fe76e4705e9-480.jpg",
+    "width": 480,
+    "height": 640,
+    "portrait": true
   }
 }
