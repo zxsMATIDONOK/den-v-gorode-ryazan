@@ -64,3 +64,13 @@ test('philharmonic validates the selected month and skips off-site venues', () =
   assert.equal(events[0].price, 400);
   assert.throws(() => philharmonic.parse(html, url, '2027-01'));
 });
+
+test('philharmonic uses the event poster and ignores the artist photo', () => {
+  const url = new URL('https://rznfilarmonia.ru/afisha/18718/');
+  const announcement = '<h1 class="detail-h1">Щелкунчик</h1>' +
+    "<div class=\"imgArt\" style=\"background: url('/upload/iblock/artist.jpg')\"></div>";
+  const poster = '<img width="701" src="/bitrix/image_uploader/щелкунчик.jpg" height="552">';
+  assert.equal(philharmonic.poster(announcement + poster, url), new URL('/bitrix/image_uploader/щелкунчик.jpg', url).href);
+  assert.equal(philharmonic.poster(announcement, url), '');
+  assert.equal(philharmonic.poster(announcement + '<footer>' + poster, url), '');
+});

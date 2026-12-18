@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { eventKey, filterEvents, groupEvents, moscowDay, validateDay } from './filters.js';
 import eventPhotos from './event-photos.json';
+import postersBySource from './event-posters-by-source.json';
 import './style.css';
 import './navigation.css';
 
@@ -39,13 +40,14 @@ function offsetDate(days, key) {
   return dateKey(value);
 }
 
-function Poster({ image, media, className = '', priority = false, labelIllustration = false }) {
+function Poster({ image, media, category, className = '', priority = false }) {
   const photo = media?.file;
   const [failedPhoto, setFailedPhoto] = useState(null);
   const [portraitPhoto, setPortraitPhoto] = useState(null);
   const showPhoto = photo && photo !== failedPhoto;
   const portrait = media?.portrait || (photo && photo === portraitPhoto);
-  const photoClass = showPhoto ? ' has-photo' + (portrait ? ' portrait-photo' : '') : '';
+  const photoClass = showPhoto ? ' has-photo' + (portrait ? ' portrait-photo' : '') : category ? ' poster-fallback' : '';
+  const Placeholder = icons[category] ?? Image;
   return <div className={'poster ' + className + photoClass}
     style={{ '--col': image % 2, '--row': Math.floor(image / 2) }}>
     {showPhoto && <img src={photo.startsWith('/') ? pathPrefix + photo : photo} className="poster-photo" alt="" width={media.width} height={media.height} loading={priority ? 'eager' : 'lazy'}
@@ -54,7 +56,7 @@ function Poster({ image, media, className = '', priority = false, labelIllustrat
         if (!media.portrait && naturalHeight > naturalWidth) setPortraitPhoto(photo);
       }}
       onError={() => setFailedPhoto(photo)} />}
-    {labelIllustration && !showPhoto && <span className="card-badge">Иллюстрация</span>}
+    {category && !showPhoto && <Placeholder className="poster-fallback-icon" aria-hidden="true" strokeWidth={1.35} />}
   </div>;
 }
 
@@ -176,7 +178,7 @@ function EventGrid({ events, saved, toggle }) {
     <article className="event-card" key={event.key}>
       <a className="card-content" href={routeUrl('/event/' + event.id)} aria-labelledby={'title-' + event.id}>
         <div className="card-image">
-          <Poster image={event.image} media={event.media} />
+          <Poster image={event.image} media={event.media} category={event.category} />
           {event.age >= 0 && <span className="age-badge">{event.age}+</span>}
         </div>
         <div className="card-meta"><span>{event.categoryName}</span><span><time dateTime={eventDateTime(event)}>{dayLabel(event.date)}, {event.time}</time></span>
@@ -219,7 +221,7 @@ function Home({ events, saved, toggle, today }) {
     </section>
     {featured && <section className={'showcase' + (previews.length ? ' with-previews' : '')} aria-label="В центре внимания">
       <a className="feature" href={routeUrl('/event/' + featured.id)} aria-labelledby="feature-title">
-        <div className="feature-art"><Poster image={featured.image} media={featured.media} priority /></div>
+        <div className="feature-art"><Poster image={featured.image} media={featured.media} category={featured.category} priority /></div>
         <div className="feature-copy">
           <p className="feature-label"><Sparkles size={15} aria-hidden="true" /> В центре внимания</p>
           <div>
@@ -233,7 +235,7 @@ function Home({ events, saved, toggle, today }) {
       </a>
       {previews.length > 0 && <div className="feature-previews">
         {previews.map((event) => <a className="preview-card" key={event.id} href={routeUrl('/event/' + event.id)}>
-          <Poster image={event.image} media={event.media} />
+          <Poster image={event.image} media={event.media} category={event.category} />
           <div className="preview-copy">
             <p className="preview-category">{event.categoryName}</p>
             <h3>{event.title}</h3>
@@ -417,7 +419,7 @@ function EventDetail({ event, sessions, saved, toggle }) {
         </div>
       </div>
       <div className="detail-visual">
-        <Poster image={event.image} media={event.media} className="detail-poster" priority labelIllustration />
+        <Poster image={event.image} media={event.media} category={event.category} className="detail-poster" priority />
       </div>
       <div className="about-event">
         {sessions.length > 1 && <section className="event-schedule" aria-labelledby="schedule-title">
@@ -472,7 +474,8 @@ function App() {
           const venue = venuesById.get(event.venue_id);
           const remotePhoto = event.image_url && (event.category === 'film'
             ? { file: event.image_url, width: 400, height: 600, portrait: true } : { file: event.image_url });
-          const media = eventPhotos[event.id] ?? photosByUrl.get(event.image_url) ?? remotePhoto;
+          const linkedPoster = postersBySource[event.source_url];
+          const media = eventPhotos[event.id] ?? photosByUrl.get(event.image_url) ?? (linkedPoster ? { file: linkedPoster } : remotePhoto);
           const date = event.scheduled_date || offsetDate(event.day_offset, day);
           return { ...event, date, past: date < day, categoryName: categoryNames.get(event.category),
             venueName: venue.name, venueDescription: venue.description, media };

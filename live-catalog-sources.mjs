@@ -90,6 +90,12 @@ function parseDrama(html, url, month) {
   return events;
 }
 
+function philharmonicPoster(html, url) {
+  const announcement = html.match(/<h1\s+class="detail-h1"[^>]*>[\s\S]*?<\/h1>([\s\S]*?)(?=<footer\b|$)/i)?.[1];
+  const poster = announcement?.match(/<img\b[^>]*\ssrc=["'](\/bitrix\/image_uploader\/[^"']+)["']/i)?.[1];
+  return sourceLink(poster, url, /^\/bitrix\/image_uploader\/[^/]+\.(?:png|jpe?g|webp)$/i);
+}
+
 function parsePhilharmonic(html, url, month) {
   const [year, monthNumber] = month.split('-');
   const selection = html.match(/<select id="this_mounth">([\s\S]*?)<\/select>/)?.[1];
@@ -174,8 +180,7 @@ export const liveSources = [
     id: 'philharmonic', origin: philharmonicOrigin, category: 'music', venueId: 'ryazan-philharmonic', image: 0,
     pages: (today) => pages(today, (month) => `${philharmonicOrigin}/afisha/?mounth=01.${Number(month.slice(5))}.${month.slice(0, 4)}&ver=no`),
     parse: parsePhilharmonic,
-    poster: (html, url) => sourceLink(html.match(/class="imgArt"[^>]*background:\s*url\(['"]?(\/upload\/iblock\/[^'"\s)]+)/)?.[1],
-      url, /^\/upload\/iblock\/[^?#]+\.(?:jpe?g|webp|png)$/i),
+    poster: philharmonicPoster,
   },
   { id: 'cinema', origin: cinemaOrigin, category: 'film', venueId: 'kinolux-bars', image: 3,
     pages: (today) => [cinemaPage(today)], morePages: cinemaDates, parse: parseCinema },
