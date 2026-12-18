@@ -42,12 +42,18 @@ function offsetDate(days, key) {
 function Poster({ image, media, className = '', priority = false, labelIllustration = false }) {
   const photo = media?.file;
   const [failedPhoto, setFailedPhoto] = useState(null);
+  const [portraitPhoto, setPortraitPhoto] = useState(null);
   const showPhoto = photo && photo !== failedPhoto;
-  const photoClass = showPhoto ? (media.portrait ? ' has-photo portrait-photo' : ' has-photo') : '';
-  return <div className={'poster ' + className + photoClass + (showPhoto && !media.width ? ' photo-without-size' : '')}
+  const portrait = media?.portrait || (photo && photo === portraitPhoto);
+  const photoClass = showPhoto ? ' has-photo' + (portrait ? ' portrait-photo' : '') : '';
+  return <div className={'poster ' + className + photoClass}
     style={{ '--col': image % 2, '--row': Math.floor(image / 2) }}>
     {showPhoto && <img src={photo.startsWith('/') ? pathPrefix + photo : photo} className="poster-photo" alt="" width={media.width} height={media.height} loading={priority ? 'eager' : 'lazy'}
-      fetchPriority={priority ? 'high' : undefined} referrerPolicy="no-referrer" decoding="async" onError={() => setFailedPhoto(photo)} />}
+      fetchPriority={priority ? 'high' : undefined} referrerPolicy="no-referrer" decoding="async"
+      onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => {
+        if (!media.portrait && naturalHeight > naturalWidth) setPortraitPhoto(photo);
+      }}
+      onError={() => setFailedPhoto(photo)} />}
     {labelIllustration && !showPhoto && <span className="card-badge">Иллюстрация</span>}
   </div>;
 }

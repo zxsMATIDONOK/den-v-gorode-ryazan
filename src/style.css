@@ -89,11 +89,13 @@ h2 { font-size: clamp(1.9rem, 3.1vw, 3rem); font-weight: 760; letter-spacing: -.
 .poster.has-photo::before { content: none; }
 .poster-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 220ms ease-out; }
 .poster.portrait-photo .poster-photo { object-fit: contain; }
+.card-image .portrait-photo, .preview-card .portrait-photo { background: var(--surface); }
 .showcase { display: grid; gap: 16px; }
 .showcase.with-previews { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .feature { display: flex; align-items: end; position: relative; min-height: clamp(330px, 27vw, 400px); overflow: hidden; isolation: isolate; border-radius: 17px; background: var(--dark); color: white; }
 .feature-art { position: absolute; inset: 0; }
 .feature-art .poster { position: absolute; inset: 0; }
+.feature-art .portrait-photo .poster-photo { object-position: right center; }
 .feature-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #131424ec, #1314248f 51%, #13142410 100%), linear-gradient(0deg, #131424a6, transparent 62%); }
 .feature-copy { position: relative; display: grid; justify-items: start; gap: 12px; padding: clamp(24px, 3vw, 42px); }
 .feature-label { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid #fff5; border-radius: 7px; background: #141626c7; color: #eef0ff; font-size: .9rem; font-weight: 720; }
@@ -130,7 +132,7 @@ h2 { font-size: clamp(1.9rem, 3.1vw, 3rem); font-weight: 760; letter-spacing: -.
 .event-card { display: flex; position: relative; min-width: 0; border-radius: 16px; background: var(--panel); transition: transform 140ms ease; }
 .card-content { display: flex; flex: 1; flex-direction: column; min-width: 0; padding-bottom: 15px; border: 1px solid var(--line); border-radius: inherit; transition: border-color 140ms ease; }
 .card-content > :not(.card-image) { margin-inline: 15px; }
-.card-image { display: block; position: relative; overflow: hidden; min-width: 0; aspect-ratio: 16 / 9; border-radius: 15px 15px 0 0; }
+.card-image { display: block; position: relative; flex: none; overflow: hidden; min-width: 0; aspect-ratio: 16 / 9; border-radius: 15px 15px 0 0; }
 .portrait-grid .card-image { aspect-ratio: 2 / 3; }
 .card-image .poster { position: absolute; inset: 0; }
 .event-card:focus-within .card-content { border-color: var(--accent); }
@@ -209,11 +211,10 @@ main > .empty { margin-top: 48px; }
 .detail .page-copy { margin: 0; }
 .detail-poster { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; }
 .detail-visual { grid-area: visual; display: grid; min-width: 0; }
-.detail-poster.has-photo { aspect-ratio: auto; container-type: normal; }
-.detail-poster.portrait-photo { width: min(100%, 360px); justify-self: center; }
-.detail-poster .poster-photo { position: static; height: auto; }
-.detail-poster.photo-without-size { aspect-ratio: 16 / 9; }
-.detail-poster.photo-without-size .poster-photo { position: absolute; height: 100%; object-fit: contain; }
+.detail-poster.has-photo { aspect-ratio: auto; container-type: normal; background: transparent; }
+.detail-poster.portrait-photo { width: min(100%, 320px); justify-self: center; }
+.detail-poster .poster-photo { position: static; height: auto; object-fit: contain; }
+.detail-poster .poster-photo:not([width]) { aspect-ratio: auto 16 / 9; }
 .detail-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .detail-info { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 14px 20px; margin: 22px 0 18px; padding-block: 15px; border-block: 1px solid var(--line); }
 .detail-info dt { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .9rem; }
