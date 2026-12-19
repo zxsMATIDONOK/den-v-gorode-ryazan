@@ -50,6 +50,7 @@
   text-underline-offset: 3px;
 }
 .film-schedule-note { margin: 12px 0; color: var(--muted); }
+.film-pushkin-filter { display: flex; align-items: center; gap: 7px; min-height: 44px; margin-top: 6px; font-size: .9rem; font-weight: 650; }
 .film-schedule-source { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .film-schedule-venues {
   display: grid;
@@ -86,6 +87,7 @@
 a.film-session-time { color: var(--accent); background: var(--accent-soft); }
 a.film-session-time:hover { border-color: var(--accent); }
 .film-cinema-times li > span:not(.film-session-time) { color: var(--muted); font-size: .79rem; }
+.film-cinema-times li > span.film-pushkin-label { max-width: 90px; color: var(--accent); }
 
 @media (max-width: 640px) {
   .film-schedule-header { align-items: start; }

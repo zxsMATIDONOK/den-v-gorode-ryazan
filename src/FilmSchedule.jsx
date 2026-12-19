@@ -8,9 +8,10 @@ const fullDate = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', day: 'numer
 const newDate = (date) => new Date(date + 'T12:00:00Z');
 
 function sessionSource(slot) {
-  if (slot.past || !slot.source_url) return null;
+  const address = slot.pushkinBooking || slot.source_url;
+  if (slot.past || !address) return null;
   try {
-    const url = new URL(slot.source_url);
+    const url = new URL(address);
     if (url.protocol !== 'https:' || url.username || url.password) return null;
     return url;
   } catch {
@@ -38,7 +39,7 @@ function groupByCinema(slots) {
   return [...cinemas.values()].sort((a, b) => a.venue.venueName.localeCompare(b.venue.venueName, 'ru'));
 }
 
-export default function FilmSchedule({ sessions, initialDate, initialVenue, eventPrice }) {
+export default function FilmSchedule({ sessions, initialDate, initialVenue, pushkinOnly, setPushkinOnly, eventPrice }) {
   const headingId = useId();
   const venueFilterId = useId();
   const dateStrip = useRef(null);
@@ -78,6 +79,10 @@ export default function FilmSchedule({ sessions, initialDate, initialVenue, even
         </select>
       </div>}
     </div>
+    {setPushkinOnly && <label className="film-pushkin-filter check">
+      <input type="checkbox" checked={pushkinOnly} onChange={(event) => setPushkinOnly(event.target.checked)} />
+      Пушкинская карта
+    </label>}
     {dates.length > 0 && <div ref={dateStrip} className="film-schedule-dates" role="group" aria-label="Даты сеансов">
       {dates.map((day) => {
         const value = newDate(day);
@@ -112,9 +117,10 @@ export default function FilmSchedule({ sessions, initialDate, initialVenue, even
                 const time = <time dateTime={slot.date + 'T' + slot.time + ':00+03:00'}>{slot.time}</time>;
                 return <li key={key}>
                   {source && source.hostname !== 'www.kinoafisha.info' ? <a href={source.href} target="_blank" rel="noreferrer" className="film-session-time"
-                    aria-label={`Расписание у источника. ${cinema.venueName}, ${shortDate.format(newDate(slot.date))}, ${slot.time}${hall ? ', ' + hall : ''}, ${price}`}>{time}</a>
+                    aria-label={`${slot.pushkinBooking ? 'Сеанс по Пушкинской карте' : 'Расписание у источника'}. ${cinema.venueName}, ${shortDate.format(newDate(slot.date))}, ${slot.time}${hall ? ', ' + hall : ''}, ${price}`}>{time}</a>
                     : <span className="film-session-time">{time}</span>}
                   <span>{price}</span>
+                  {slot.pushkinCard && <span className="film-pushkin-label">Пушкинская карта</span>}
                   {hall && <span>{hall}</span>}
                 </li>;
               })}

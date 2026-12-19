@@ -4,13 +4,14 @@ import {
   ArrowLeft, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clapperboard,
   Heart, Image, MapPin, Mic2, Palette, Search, Sparkles, Theater, Ticket, X,
 } from 'lucide-react';
-import { catalogDateRange, deduplicateFilmSessions, eventKey, filterEvents, groupEvents, legacyEventKey, moscowDay, offsetDate, validateDay, withFilmKeys } from './filters.js';
+import { catalogDateRange, deduplicateFilmSessions, eventKey, filterEvents, groupEvents, kinoafishaFilmId, legacyEventKey, moscowDay, offsetDate, validateDay, withFilmKeys } from './filters.js';
 import FilmSchedule from './FilmSchedule.jsx';
 import VenueMapLink from './VenueMapLink.jsx';
 import eventPhotos from './event-photos.json';
 import postersBySource from './event-posters-by-source.json';
 import venuePhotos from './venue-photos.json';
 import pushkinEvents from './pushkin-events.json';
+import pushkinScreenings from './pushkin-screenings.json';
 import './style.css';
 import './navigation.css';
 
@@ -55,10 +56,10 @@ const catalogUrl = (values = {}) => {
   const search = new URLSearchParams(Object.entries(values).filter(([, value]) => value));
   return routeUrl('/catalog') + (search.size ? '?' + search : '');
 };
-function eventPageUrl(event, { day, venue } = {}) {
+function eventPageUrl(event, { day, venue, pushkin } = {}) {
   const url = routeUrl('/event/' + event.id);
   if (event.category !== 'film') return url;
-  const filters = new URLSearchParams(Object.entries({ date: day, venue }).filter(([, value]) => value));
+  const filters = new URLSearchParams(Object.entries({ date: day, venue, pushkin: pushkin ? '1' : '' }).filter(([, value]) => value));
   return filters.size ? url + '?' + filters : url;
 }
 
@@ -210,13 +211,13 @@ function SaveButton({ event, saved, toggle, large = false }) {
   </button>;
 }
 
-function EventGrid({ events, saved, toggle, day, venue, weekend = false }) {
+function EventGrid({ events, saved, toggle, day, venue, weekend = false, pushkin = false }) {
   const portraitGrid = events.length > 0 && events.every((event) => event.category === 'film' || event.media?.portrait);
   const mixedPosters = !portraitGrid && events.some(({ category }) => category === 'film');
   const gridClass = 'event-grid' + (portraitGrid ? ' portrait-grid' : '') + (mixedPosters ? ' mixed-media-grid' : '');
   return <div className={gridClass}>{events.map((event) => (
     <article className="event-card" key={event.key}>
-      <a className="card-content" href={eventPageUrl(event, { day: weekend ? event.date : day, venue })} aria-labelledby={'title-' + event.id}>
+      <a className="card-content" href={eventPageUrl(event, { day: weekend ? event.date : day, venue, pushkin })} aria-labelledby={'title-' + event.id}>
         <div className="card-image">
           <Poster media={event.media} venueId={event.venue_id} category={event.category} backdrop={mixedPosters} />
           {event.age >= 0 && <span className="age-badge">{event.age}+</span>}
@@ -334,6 +335,12 @@ function Catalog({ events, categories, venues, category, setCategory, saved, tog
   const visible = groupEvents(showArchive ? [...upcoming, ...archive] : upcoming);
   const visibleKeys = new Set(visible.map((event) => event.key));
   const archived = showArchive ? [] : groupEvents(archive).filter((event) => !visibleKeys.has(event.key));
+  const emptyState = pushkin ? {
+    title: 'Событий по Пушкинской карте не найдено',
+    text: 'Для выбранных условий пока нет подтверждённых событий.',
+    href: search || category || day || period || venue || free ? catalogUrl({ pushkin: '1' }) : undefined,
+    action: 'Все события по Пушкинской карте',
+  } : { title: 'Событий не найдено', text: 'Попробуйте изменить запрос, дату или категорию.' };
 
   useEffect(() => {
     history.replaceState(null, '', catalogUrl({
@@ -365,11 +372,11 @@ function Catalog({ events, categories, venues, category, setCategory, saved, tog
       {hasFilters && <button className="button quiet reset" type="button" onClick={reset}><X size={16} />Сбросить</button>}
     </form>
     <p className="results" aria-live="polite">Найдено событий: {visible.length}</p>
-    {visible.length ? <EventGrid events={visible} saved={saved} toggle={toggle} day={chosenDay} venue={venue} weekend={period === 'weekend'} />
-      : <Empty title="Событий не найдено" text="Попробуйте изменить запрос, дату или категорию." />}
+    {visible.length ? <EventGrid events={visible} saved={saved} toggle={toggle} day={chosenDay} venue={venue} weekend={period === 'weekend'} pushkin={pushkin} />
+      : <Empty {...emptyState} />}
     {!showArchive && hasFilters && archived.length > 0 && <details className="catalog-archive">
       <summary>Прошедшие события ({archived.length})</summary>
-      <EventGrid events={archived} saved={saved} toggle={toggle} day={day} venue={venue} />
+      <EventGrid events={archived} saved={saved} toggle={toggle} day={day} venue={venue} pushkin={pushkin} />
     </details>}
   </section>;
 }
@@ -466,12 +473,17 @@ function ScheduleDays({ sessions }) {
 }
 
 function EventDetail({ event, sessions, saved, toggle }) {
+  const [pickedPushkin, setPickedPushkin] = useState(params.get('pushkin') === '1');
   const upcoming = sessions.filter((slot) => !slot.past);
   const archive = sessions.filter((slot) => slot.past);
   const media = event.media ?? sessions.find((slot) => slot.media)?.media;
   if (event.category === 'film') {
-    const active = upcoming.length ? upcoming : archive;
-    const back = catalogUrl({ category: 'film', date: params.get('date'), venue: params.get('venue') });
+    const confirmed = sessions.filter((slot) => slot.pushkinCard);
+    const pushkinOnly = pickedPushkin && confirmed.length > 0;
+    const displayedSessions = pushkinOnly ? confirmed : sessions;
+    const displayedUpcoming = displayedSessions.filter((slot) => !slot.past);
+    const active = displayedUpcoming.length ? displayedUpcoming : displayedSessions;
+    const back = catalogUrl({ category: 'film', date: params.get('date'), venue: params.get('venue'), pushkin: pushkinOnly ? '1' : '' });
     return <article className="inner-page detail film-detail">
       <a href={back} className="back"><ArrowLeft size={17} /> Все фильмы</a>
       <div className="detail-grid">
@@ -489,7 +501,8 @@ function EventDetail({ event, sessions, saved, toggle }) {
           <Poster media={media} venueId={event.venue_id} category={event.category} className="detail-poster" priority />
         </div>
       </div>
-      <FilmSchedule sessions={sessions} initialDate={params.get('date')} initialVenue={params.get('venue')} eventPrice={eventPrice} />
+      <FilmSchedule sessions={displayedSessions} initialDate={params.get('date')} initialVenue={params.get('venue')}
+        pushkinOnly={pushkinOnly} setPushkinOnly={confirmed.length ? setPickedPushkin : undefined} eventPrice={eventPrice} />
       <section className="about-event"><h2>О фильме</h2><p>{event.description}</p></section>
     </article>;
   }
@@ -578,8 +591,13 @@ function App() {
           const media = eventPhotos[event.id] ?? photosByUrl.get(event.image_url) ??
             (linkedPoster ? { file: linkedPoster, portrait: event.category === 'film' } : remotePhoto);
           const date = event.scheduled_date || offsetDate(event.day_offset, day);
+          const checkout = event.venue_id === 'formula-kino' && pushkinScreenings[kinoafishaFilmId(event)]?.[date]?.[event.time];
+          const pushkinBooking = checkout
+            ? 'https://kinoteatr.ru/raspisanie-kinoteatrov/rjazan/viktoria-plaza/?' + new URLSearchParams({ date, openWidget: checkout })
+            : '';
           return { ...event, date, past: date < day, categoryName: categoryNames.get(event.category),
-            venueName: venue.name, venueDescription: venue.description, media, pushkinCard: pushkinEvents[event.source_url] === true };
+            venueName: venue.name, venueDescription: venue.description, media, pushkinBooking,
+            pushkinCard: Boolean(pushkinBooking) || pushkinEvents[event.source_url] === true };
         }));
         previousResponse = body;
         previousDay = day;

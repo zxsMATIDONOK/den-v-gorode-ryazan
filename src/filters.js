@@ -38,7 +38,7 @@ function filmTitle(title) {
   return normalizeSearch(title).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
-function kinoafishaFilmId(event) {
+export function kinoafishaFilmId(event) {
   return event.source_url?.match(/^https:\/\/www\.kinoafisha\.info\/russia\/ryazan\/movies\/(\d+)\/?(?:[?#].*)?$/)?.[1];
 }
 
