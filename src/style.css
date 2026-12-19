@@ -74,11 +74,10 @@ h2 { font-size: clamp(1.9rem, 3.1vw, 3rem); font-weight: 760; letter-spacing: -.
 .all-days, .calendar-link { display: flex; flex-basis: auto; align-items: center; gap: 7px; padding-inline: 13px; color: var(--ink); font-weight: 650; font-size: .9rem; }
 
 .poster { position: relative; overflow: hidden; background: var(--dark); }
-.card-image:has(.poster-empty), .preview-card > .poster-empty, .detail-visual:has(.poster-empty), .card-age { display: none; }
-.preview-card:has(> .poster-empty) { grid-template-columns: minmax(0, 1fr); }
-.event-card:has(.poster-empty) .card-meta { min-height: 36px; margin-inline-end: 62px; align-items: center; }
-.event-card:has(.poster-empty) { align-self: start; }
-.event-card:has(.poster-empty) .card-age { display: inline; }
+.poster-placeholder { display: grid; place-content: center; justify-items: center; gap: 7px; padding: 10px; text-align: center; background: var(--surface); color: var(--muted); font-size: .82rem; }
+.poster-caption { position: absolute; inset: auto auto 8px 8px; padding: 3px 7px; border-radius: 5px; background: var(--dark); color: white; font-size: .75rem; line-height: 1.4; }
+.feature-art .poster-caption { inset: 58px 10px auto auto; z-index: 1; }
+.feature-art .poster-placeholder span, .feature-art .poster-placeholder svg { z-index: 1; }
 .poster-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 220ms ease-out; }
 .poster-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(16px) brightness(.66); transform: scale(1.16); }
 .poster.portrait-photo .poster-photo { object-position: center 32%; }
@@ -185,7 +184,6 @@ main > .empty { margin-top: 48px; }
 .month-day[aria-pressed="true"] { background: var(--accent); color: white; border-color: transparent; font-weight: 700; }
 .month-day[aria-pressed="true"] i { background: white; }
 .calendar-events { margin-top: 38px; }
-.venue-card:has(.poster-empty) .card-meta { min-height: 0; margin-inline-end: 15px; }
 .venue-card .card-content > p:not(.card-meta) { margin-block: 8px 14px; color: var(--muted); }
 .venue-card .button { align-self: start; margin-top: auto; }
 .venue-card .card-content:hover .button { background: var(--accent-soft); color: var(--accent); }
@@ -200,7 +198,6 @@ main > .empty { margin-top: 48px; }
   gap: 30px clamp(24px, 4vw, 56px);
 }
 .detail-copy { grid-area: copy; }
-.detail-grid:has(.detail-visual .poster-empty) { grid-template-areas: "copy" "about"; grid-template-columns: minmax(0, 780px); }
 .detail-meta { display: flex; gap: 8px; margin-bottom: 12px; }
 .detail-meta span { padding: 4px 9px; border-radius: 7px; background: var(--surface); }
 .detail h1 { margin-bottom: 12px; font-size: clamp(2rem, 4.1vw, 3.65rem); line-height: 1.08; letter-spacing: -.055em; overflow-wrap: break-word; }
@@ -213,7 +210,6 @@ main > .empty { margin-top: 48px; }
 .detail-poster .poster-photo:not([width]) { aspect-ratio: auto 16 / 9; }
 .detail-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .film-detail .detail-grid { grid-template-areas: "copy visual"; grid-template-rows: auto; }
-.film-detail .detail-grid:has(.detail-visual .poster-empty) { grid-template-areas: "copy"; }
 .film-detail .detail-poster.portrait-photo { width: min(100%, 240px); }
 .film-detail-actions { margin-top: 20px; }
 .detail-info { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 14px 20px; margin: 22px 0 18px; padding-block: 15px; border-block: 1px solid var(--line); }
