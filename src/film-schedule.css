@@ -34,7 +34,7 @@
 }
 .film-schedule-date > span { color: var(--muted); font-size: .8rem; font-weight: 500; }
 .film-schedule-date:hover { border-color: var(--accent); }
-.film-schedule-date[aria-pressed="true"] { border-color: var(--accent); color: var(--panel); background: var(--accent); }
+.film-schedule-date[aria-pressed="true"] { border-color: var(--accent-solid); color: var(--on-accent); background: var(--accent-solid); }
 .film-schedule-date[aria-pressed="true"] > span { color: inherit; }
 .film-schedule-archive {
   display: inline-flex;

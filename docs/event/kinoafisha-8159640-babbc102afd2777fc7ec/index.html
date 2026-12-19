@@ -4,11 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f4f3f8">
+    <style>html{background:#f4f3f8}html[data-theme=dark]{--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark;background:#151725}</style>
+    <script>
+      try {
+        if (localStorage.getItem('den-v-gorode-theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]').content = '#151725';
+        }
+      } catch {
+        // The default light theme works when browser storage is unavailable.
+      }
+    </script>
     <meta name="description" content="День в городе — афиша мероприятий в Рязани. Концерты, театр, выставки, кино и мастер-классы.">
     <link rel="icon" type="image/svg+xml" href="/den-v-gorode-ryazan/brand.svg">
     <title>День в городе — афиша Рязани</title>
-    <script type="module" crossorigin src="/den-v-gorode-ryazan/assets/index-CtUJLsMu.js"></script>
-    <link rel="stylesheet" crossorigin href="/den-v-gorode-ryazan/assets/index-DWgunNdU.css">
+    <script type="module" crossorigin src="/den-v-gorode-ryazan/assets/index-BCg3GWVj.js"></script>
+    <link rel="stylesheet" crossorigin href="/den-v-gorode-ryazan/assets/index-CsRAzWk5.css">
   </head>
   <body>
     <div id="root"></div>

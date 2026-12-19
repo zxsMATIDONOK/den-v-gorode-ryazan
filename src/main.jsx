@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   ArrowLeft, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clapperboard,
-  Heart, Image, MapPin, Mic2, Palette, Search, Sparkles, Theater, Ticket, X,
+  Heart, Image, MapPin, Mic2, Moon, Palette, Search, Sparkles, Sun, Theater, Ticket, X,
 } from 'lucide-react';
 import { catalogDateRange, deduplicateFilmSessions, eventKey, filterEvents, groupEvents, kinoafishaFilmId, legacyEventKey, moscowDay, offsetDate, validateDay, withFilmKeys } from './filters.js';
 import FilmSchedule from './FilmSchedule.jsx';
@@ -107,8 +107,22 @@ function Logo() {
 
 function Header({ categories, count, activeCategory }) {
   const categoryNav = useRef(null);
+  const [darkTheme, setDarkTheme] = useState(() => document.documentElement.dataset.theme === 'dark');
   const catalog = path === '/catalog';
   const allEventsSelected = path === '/' || (catalog && !activeCategory);
+
+  function toggleTheme() {
+    const theme = darkTheme ? 'light' : 'dark';
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--paper').trim());
+    setDarkTheme(theme === 'dark');
+    try {
+      localStorage.setItem('den-v-gorode-theme', theme);
+    } catch {
+      // The selected theme still applies until the page is reloaded.
+    }
+  }
 
   useEffect(() => {
     const nav = categoryNav.current;
@@ -130,6 +144,10 @@ function Header({ categories, count, activeCategory }) {
         <button className="search-submit" type="submit" aria-label="Найти события"><Search size={20} aria-hidden="true" /></button>
       </form>
       <nav className="tools" aria-label="Разделы">
+        <button className="tool" type="button" aria-label="Тёмная тема" aria-pressed={darkTheme}
+          title={darkTheme ? 'Включить светлую тему' : 'Включить тёмную тему'} onClick={toggleTheme}>
+          {darkTheme ? <Sun size={21} aria-hidden="true" /> : <Moon size={21} aria-hidden="true" />}
+        </button>
         <a className={path === '/calendar' ? 'tool current' : 'tool'} href={routeUrl('/calendar')} aria-current={path === '/calendar' ? 'page' : undefined}
           aria-label="Календарь" title="Календарь"><CalendarDays size={21} aria-hidden="true" /></a>
         <a className={path === '/saved' ? 'tool current' : 'tool'} href={routeUrl('/saved')} aria-current={path === '/saved' ? 'page' : undefined}
