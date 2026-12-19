@@ -63,7 +63,7 @@ function offsetDate(days, key) {
   return dateKey(value);
 }
 
-function Poster({ image, media, category, className = '', priority = false }) {
+function Poster({ image, media, category, className = '', priority = false, backdrop = false }) {
   const photo = media?.file;
   const [failedPhoto, setFailedPhoto] = useState(null);
   const [retryPhoto, setRetryPhoto] = useState(null);
@@ -71,12 +71,15 @@ function Poster({ image, media, category, className = '', priority = false }) {
   const smallerPoster = photo?.startsWith('https://static.kinoafisha.info/k/movie_posters/canvas/400x600/')
     ? photo.replace('/canvas/400x600/', '/canvas/120x180/').replace(/\.jpg\.webp$/, '.jpg') : null;
   const displayedPhoto = retryPhoto === photo ? smallerPoster : photo;
+  const photoSrc = displayedPhoto?.startsWith('/') ? pathPrefix + displayedPhoto : displayedPhoto;
   const showPhoto = displayedPhoto && displayedPhoto !== failedPhoto;
   const portrait = media?.portrait || (photo && photo === portraitPhoto);
   const photoClass = showPhoto ? ' has-photo' + (portrait ? ' portrait-photo' : '') : category ? ' poster-empty' : '';
   return <div className={'poster ' + className + photoClass + (category === 'film' ? ' film-poster' : '')}
     style={{ '--col': image % 2, '--row': Math.floor(image / 2) }}>
-    {showPhoto && <img src={displayedPhoto.startsWith('/') ? pathPrefix + displayedPhoto : displayedPhoto} className="poster-photo" alt="" width={media.width} height={media.height} loading={priority ? 'eager' : 'lazy'}
+    {showPhoto && backdrop && <img className="poster-backdrop" src={photoSrc} alt="" aria-hidden="true"
+      loading="lazy" decoding="async" referrerPolicy="no-referrer" />}
+    {showPhoto && <img src={photoSrc} className="poster-photo" alt="" width={media.width} height={media.height} loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined} referrerPolicy="no-referrer" decoding="async"
       onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => {
         if (!media.portrait && naturalHeight > naturalWidth) setPortraitPhoto(photo);
@@ -202,11 +205,13 @@ function SaveButton({ event, saved, toggle, large = false }) {
 
 function EventGrid({ events, saved, toggle, day, venue }) {
   const portraitGrid = events.length > 0 && events.every((event) => event.category === 'film' || event.media?.portrait);
-  return <div className={portraitGrid ? 'event-grid portrait-grid' : 'event-grid'}>{events.map((event) => (
+  const mixedPosters = !portraitGrid && events.some(({ category }) => category === 'film');
+  const gridClass = 'event-grid' + (portraitGrid ? ' portrait-grid' : '') + (mixedPosters ? ' mixed-media-grid' : '');
+  return <div className={gridClass}>{events.map((event) => (
     <article className="event-card" key={event.key}>
       <a className="card-content" href={eventPageUrl(event, { day, venue })} aria-labelledby={'title-' + event.id}>
         <div className="card-image">
-          <Poster image={event.image} media={event.media} category={event.category} />
+          <Poster image={event.image} media={event.media} category={event.category} backdrop={mixedPosters && event.category === 'film'} />
           {event.age >= 0 && <span className="age-badge">{event.age}+</span>}
         </div>
         <div className="card-meta"><span>{event.categoryName}</span><span><time dateTime={eventDateTime(event)}>{dayLabel(event.date)}, {event.time}</time></span>

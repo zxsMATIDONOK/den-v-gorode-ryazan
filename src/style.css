@@ -93,6 +93,7 @@ h2 { font-size: clamp(1.9rem, 3.1vw, 3rem); font-weight: 760; letter-spacing: -.
 .event-card:has(.poster-empty) { align-self: start; }
 .event-card:has(.poster-empty) .card-age { display: inline; }
 .poster-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 220ms ease-out; }
+.poster-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(16px) brightness(.66); transform: scale(1.16); }
 .poster.portrait-photo .poster-photo { object-position: center 32%; }
 .poster.film-poster .poster-photo { object-fit: contain; object-position: center; }
 .showcase { display: grid; gap: 16px; }
@@ -134,12 +135,12 @@ h2 { font-size: clamp(1.9rem, 3.1vw, 3rem); font-weight: 760; letter-spacing: -.
 .section-heading .button { flex-shrink: 0; }
 .event-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(12px, 1.65vw, 22px); }
 .event-grid.portrait-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
-.event-grid:not(.portrait-grid):has(.film-poster) { align-items: start; }
 .event-card { display: flex; position: relative; min-width: 0; border-radius: 16px; background: var(--panel); transition: transform 140ms ease; }
 .card-content { display: flex; flex: 1; flex-direction: column; min-width: 0; padding-bottom: 15px; border: 1px solid var(--line); border-radius: inherit; transition: border-color 140ms ease; }
 .card-content > :not(.card-image) { margin-inline: 15px; }
 .card-image { display: block; position: relative; flex: none; overflow: hidden; min-width: 0; aspect-ratio: 16 / 9; border-radius: 15px 15px 0 0; }
-.portrait-grid .card-image, .card-image:has(.film-poster) { aspect-ratio: 2 / 3; }
+.mixed-media-grid .card-image { aspect-ratio: 3 / 2; }
+.portrait-grid .card-image { aspect-ratio: 2 / 3; }
 .card-image .film-poster, .preview-card > .film-poster { background: var(--surface); }
 .card-image .poster { position: absolute; inset: 0; }
 .event-card:focus-within .card-content { border-color: var(--accent); }
