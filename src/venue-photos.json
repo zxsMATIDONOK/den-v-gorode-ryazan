@@ -44,8 +44,10 @@
     "source": "https://kinoteatr.ru/raspisanie-kinoteatrov/rjazan/viktoria-plaza/about/"
   },
   "five-stars": {
-    "file": "https://5zvezd.ru/files/default/image?hash=887def253c0896d88a0d792c6c4cee5f&webp=0&width=1400",
-    "source": "https://5zvezd.ru/rzn/cinema"
+    "file": "https://avatars.mds.yandex.net/get-altay/813485/2a0000015e5306e5163ddaa5f7d573dcd51f/XXXL",
+    "source": "https://yandex.com/maps/org/pyat_zvezd/1001628905/gallery/",
+    "fallbackFile": "https://5zvezd.ru/files/default/image?hash=887def253c0896d88a0d792c6c4cee5f&webp=0&width=1400",
+    "fallbackSource": "https://5zvezd.ru/rzn/cinema"
   },
   "kinolux-bars": {
     "file": "https://avatars.mds.yandex.net/get-altay/16379675/2a0000019c48f4b50dc9d4575894e25e0ab1/XXXL",
