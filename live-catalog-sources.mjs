@@ -1,10 +1,13 @@
 import { validateDay } from './src/filters.js';
+import { kinoafishaCinemas } from './catalog-city.mjs';
 
 const monthNames = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
   'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 const dramaOrigin = 'https://rzndrama.ru';
 const philharmonicOrigin = 'https://rznfilarmonia.ru';
 const cinemaOrigin = 'https://glz.xn----jtbhhqcetr1b.xn--p1ai';
+const kinoafishaOrigin = 'https://www.kinoafisha.info';
+const kinoafishaImages = 'https://static.kinoafisha.info';
 const timePattern = /\b(?:[01]\d|2[0-3]):[0-5]\d\b/;
 const entities = { amp: '&', apos: "'", gt: '>', laquo: '«', lt: '<', nbsp: ' ', quot: '"', raquo: '»', ndash: '–', mdash: '—' };
 
@@ -168,6 +171,40 @@ function parseCinema(html, url, _month, date) {
   return rows;
 }
 
+function parseKinoafisha(html, url) {
+  const days = [...html.matchAll(/<article\b[^>]*\bdata-schedule-date="(\d{4}-\d{2}-\d{2})"[^>]*>([\s\S]*?)<\/article>/g)];
+  const rows = [];
+  for (const [, date, schedule] of days) {
+    if (!validateDay(date)) continue;
+    for (const movie of schedule.split(/<div\s+class="showtimes_item"[^>]*>/).slice(1)) {
+      const link = movie.match(/<a class="showtimesMovie_name" href="([^"]+)">([\s\S]*?)<\/a>/);
+      const film = sourceLink(link?.[1], url, /^\/movies\/\d+\/$/);
+      const title = text(link?.[2]);
+      if (!film || !title) continue;
+
+      const sourceUrl = film.replace('/movies/', '/russia/ryazan/movies/');
+      const poster = movie.match(/<picture class="showtimesMovie_poster\b[^>]*>\s*<source srcset="([^"]+)"/)?.[1];
+      const imageUrl = sourceLink(poster?.replace('/canvas/120x180/', '/canvas/400x600/').replace(/\.jpg\.webp$/, '.jpg'), kinoafishaImages,
+        /^\/k\/movie_posters\/canvas\/400x600\/upload\/movie_posters\/(?:\d+\/)+\d+\.(?:jpg\.webp|jpg|webp)$/);
+      for (const format of movie.split(/<div\s+class="showtimes_formatGroup"\s+data-format="/).slice(1)) {
+        const subtitle = text(format.split('"', 1)[0]);
+        const slots = format.split(/<(?:button|span|div|a)\b[^>]*class="showtimes_session\b[^"]*"/).slice(1);
+        for (const slot of slots) {
+          const time = text(slot.match(/class="session_time">([^<]+)/)?.[1]).match(timePattern)?.[0];
+          if (!time) continue;
+          const amount = text(slot.match(/class="session_price">([^<]+)/)?.[1]).match(/^(?:от\s+)?(\d[\d ]*)\s*₽$/);
+          const uid = slot.split('>', 1)[0].match(/"uid":"(\d+)"/)?.[1];
+          const price = amount ? Number(amount[1].replaceAll(' ', '')) : undefined;
+          rows.push({ title, date, time, sourceUrl, imageUrl, subtitle, sessionKey: uid ?? subtitle,
+            price, priceLabel: amount?.[0] });
+        }
+      }
+    }
+  }
+  if (!rows.length) throw new Error('В расписании Киноафиши нет распознанных сеансов');
+  return rows;
+}
+
 export const liveSources = [
   {
     id: 'drama', origin: dramaOrigin, category: 'theatre', venueId: 'ryazan-drama', image: 1,
@@ -184,4 +221,9 @@ export const liveSources = [
   },
   { id: 'cinema', origin: cinemaOrigin, category: 'film', venueId: 'kinolux-bars', image: 3,
     pages: (today) => [cinemaPage(today)], morePages: cinemaDates, parse: parseCinema },
+  ...kinoafishaCinemas.map(([cinemaId, [venueId]]) => ({
+    id: 'kinoafisha-' + cinemaId, origin: kinoafishaOrigin, imageOrigin: kinoafishaImages, venueId, category: 'film', image: 3,
+    pages: () => [{ url: `${kinoafishaOrigin}/russia/ryazan/cinema/${cinemaId}/schedule/` }],
+    parse: parseKinoafisha,
+  })),
 ];

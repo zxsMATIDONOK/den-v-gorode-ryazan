@@ -81,7 +81,7 @@ export async function refreshLiveCatalog({ sources, store, seedEvents, signal, t
         for (const session of sessions) {
           const title = session.title?.trim();
           const sourceUrl = officialUrl(session.sourceUrl, page);
-          if (!title || title.length > 240 || !sourceUrl || !validateDay(session.date) || !session.date.startsWith(month + '-') || (date && session.date !== date) ||
+          if (!title || title.length > 240 || !sourceUrl || !validateDay(session.date) || (month && !session.date.startsWith(month + '-')) || (date && session.date !== date) ||
               !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(session.time)) throw new Error('Некорректная запись в расписании');
 
           const key = sessionKey(source.venueId, session.date, session.time);
@@ -95,18 +95,19 @@ export async function refreshLiveCatalog({ sources, store, seedEvents, signal, t
             id, title, category: seed?.category ?? source.category, venue_id: source.venueId, day_offset: 0,
             time: session.time, price: Number.isSafeInteger(session.price) && session.price >= 0 ? session.price : seed?.price ?? -1,
             age: [0, 6, 12, 16, 18].includes(session.age) ? session.age : seed?.age ?? -1,
-            image: seed?.image ?? source.image, image_url: officialUrl(session.imageUrl || photos.get(sourceUrl), page),
+            image: seed?.image ?? source.image,
+            image_url: officialUrl(session.imageUrl || photos.get(sourceUrl), source.imageOrigin ? new URL(source.imageOrigin) : page),
             subtitle: session.subtitle?.slice(0, 160) || seed?.subtitle || '',
             description: seed?.description || 'Подробности и условия посещения опубликованы на сайте площадки.',
             scheduled_date: session.date, source_url: sourceUrl, price_label: session.priceLabel ?? (session.price == null ? seed?.priceLabel : null) ?? null,
           });
         }
         if (signal.aborted) break;
-        store.replaceSource(`${source.id}:${date || month}`, [...rows.values()]);
+        store.replaceSource(`${source.id}:${date || month || 'schedule'}`, [...rows.values()]);
         updated += rows.size;
       } catch (error) {
         if (signal.aborted) break;
-        report(`[afisha] ${source.id} ${date || month}: ${error.message}`);
+        report(`[afisha] ${source.id} ${date || month || 'schedule'}: ${error.message}`);
       }
     }
     if (source.poster && !signal.aborted) await fillPosters(source, store, today, signal, request, checkedPhotos);

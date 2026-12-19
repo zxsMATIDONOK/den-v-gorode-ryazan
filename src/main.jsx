@@ -12,7 +12,6 @@ import './navigation.css';
 
 const photosByUrl = new Map(Object.values(eventPhotos).map((photo) => [photo.url, photo]));
 const icons = { music: Mic2, theatre: Theater, art: Image, film: Clapperboard, workshop: Palette, city: Sparkles, family: BookOpen, show: Sparkles };
-const illustrationTiles = { music: [2, 3, 4], theatre: [0, 1], art: [5], family: [0, 1], show: [1, 3, 4] };
 const pathPrefix = import.meta.env.BASE_URL.slice(0, -1);
 const path = location.pathname.slice(pathPrefix.length).replace(/\/(?:index\.html)?$/, '') || '/';
 const routeUrl = (route) => pathPrefix + route + (pathPrefix && route !== '/' ? '/' : '');
@@ -41,25 +40,21 @@ function offsetDate(days, key) {
   return dateKey(value);
 }
 
-function Poster({ image, media, category, title = '', className = '', priority = false }) {
+function Poster({ image, media, category, className = '', priority = false }) {
   const photo = media?.file;
   const [failedPhoto, setFailedPhoto] = useState(null);
   const [portraitPhoto, setPortraitPhoto] = useState(null);
   const showPhoto = photo && photo !== failedPhoto;
   const portrait = media?.portrait || (photo && photo === portraitPhoto);
-  const fallback = category && !showPhoto;
-  const tiles = fallback && (/сказк/i.test(title) ? [0] : illustrationTiles[category]);
-  const atlasTile = tiles ? tiles[[...title].reduce((sum, character) => sum + character.codePointAt(0), 0) % tiles.length] : image;
-  const photoClass = showPhoto ? ' has-photo' + (portrait ? ' portrait-photo' : '') : '';
-  return <div className={'poster ' + className + photoClass + (tiles ? ' poster-illustration' : '')}
-    style={{ '--col': atlasTile % 2, '--row': Math.floor(atlasTile / 2) }}>
+  const photoClass = showPhoto ? ' has-photo' + (portrait ? ' portrait-photo' : '') : category ? ' poster-empty' : '';
+  return <div className={'poster ' + className + photoClass}
+    style={{ '--col': image % 2, '--row': Math.floor(image / 2) }}>
     {showPhoto && <img src={photo.startsWith('/') ? pathPrefix + photo : photo} className="poster-photo" alt="" width={media.width} height={media.height} loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined} referrerPolicy="no-referrer" decoding="async"
       onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => {
         if (!media.portrait && naturalHeight > naturalWidth) setPortraitPhoto(photo);
       }}
       onError={() => setFailedPhoto(photo)} />}
-    {fallback && <span className="poster-caption">Иллюстрация</span>}
   </div>;
 }
 
@@ -181,11 +176,12 @@ function EventGrid({ events, saved, toggle }) {
     <article className="event-card" key={event.key}>
       <a className="card-content" href={routeUrl('/event/' + event.id)} aria-labelledby={'title-' + event.id}>
         <div className="card-image">
-          <Poster image={event.image} media={event.media} category={event.category} title={event.title} />
+          <Poster image={event.image} media={event.media} category={event.category} />
           {event.age >= 0 && <span className="age-badge">{event.age}+</span>}
         </div>
         <div className="card-meta"><span>{event.categoryName}</span><span><time dateTime={eventDateTime(event)}>{dayLabel(event.date)}, {event.time}</time></span>
-          {event.sessions.length > 1 && <span>{event.category === 'film' ? sessionLabel(event.sessions.length) : 'Расписание'}</span>}</div>
+          {event.sessions.length > 1 && <span>{event.category === 'film' ? sessionLabel(event.sessions.length) : 'Расписание'}</span>}
+          {event.age >= 0 && <span className="card-age">{event.age}+</span>}</div>
         <h3 id={'title-' + event.id}>{event.title}</h3>
         {event.past && <span className="past-event">Прошло</span>}
         <div className="card-bottom"><span>{event.venueName}</span><strong>{eventPrice(event)}</strong></div>
@@ -224,7 +220,7 @@ function Home({ events, saved, toggle, today }) {
     </section>
     {featured && <section className={'showcase' + (previews.length ? ' with-previews' : '')} aria-label="В центре внимания">
       <a className="feature" href={routeUrl('/event/' + featured.id)} aria-labelledby="feature-title">
-        <div className="feature-art"><Poster image={featured.image} media={featured.media} category={featured.category} title={featured.title} priority /></div>
+        <div className="feature-art"><Poster image={featured.image} media={featured.media} category={featured.category} priority /></div>
         <div className="feature-copy">
           <p className="feature-label"><Sparkles size={15} aria-hidden="true" /> В центре внимания</p>
           <div>
@@ -238,7 +234,7 @@ function Home({ events, saved, toggle, today }) {
       </a>
       {previews.length > 0 && <div className="feature-previews">
         {previews.map((event) => <a className="preview-card" key={event.id} href={routeUrl('/event/' + event.id)}>
-          <Poster image={event.image} media={event.media} category={event.category} title={event.title} />
+          <Poster image={event.image} media={event.media} category={event.category} />
           <div className="preview-copy">
             <p className="preview-category">{event.categoryName}</p>
             <h3>{event.title}</h3>
@@ -390,7 +386,7 @@ function ScheduleDays({ sessions }) {
     <h3><time dateTime={day}>{dayLabel(day)}</time></h3>
     <ul className="schedule-slots">{slots.map((slot) => <li key={slot.id}>
       <time dateTime={eventDateTime(slot)}>{slot.time}</time>
-      {slot.category === 'film' && slot.subtitle.startsWith('Зал ') && <span>{slot.subtitle}</span>}
+      {slot.category === 'film' && slot.subtitle && <span>{slot.subtitle}</span>}
       <span>{eventPrice(slot)}</span>
       {!slot.past && slot.source_url && <a href={slot.source_url} target="_blank" rel="noreferrer"
         aria-label={`Анонс на ${dayLabel(day)}, ${slot.time}${slot.category === 'film' && slot.subtitle ? ', ' + slot.subtitle : ''}`}>Анонс</a>}
@@ -422,7 +418,7 @@ function EventDetail({ event, sessions, saved, toggle }) {
         </div>
       </div>
       <div className="detail-visual">
-        <Poster image={event.image} media={event.media} category={event.category} title={event.title} className="detail-poster" priority />
+        <Poster image={event.image} media={event.media} category={event.category} className="detail-poster" priority />
       </div>
       <div className="about-event">
         {sessions.length > 1 && <section className="event-schedule" aria-labelledby="schedule-title">

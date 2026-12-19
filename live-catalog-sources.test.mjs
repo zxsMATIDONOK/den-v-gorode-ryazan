@@ -23,11 +23,31 @@ test('cinema reads advertised future days and keeps the original poster and sepa
 });
 
 const [drama, philharmonic] = liveSources;
+
+test('Kinoafisha reads films and separate screening dates across months', () => {
+  const source = liveSources.find(({ venueId }) => venueId === 'kinolux-malina');
+  const url = new URL(source.pages()[0].url);
+  const poster = 'https://static.kinoafisha.info/k/movie_posters/canvas/120x180/upload/movie_posters/1/2/3/456/789.jpg.webp';
+  const day = (date, id, time) => `<article data-schedule-date="${date}">
+    <div class="showtimes_item" data-ScheduleSearch-item="Ёлки 13">
+    <picture class="showtimesMovie_poster picture"><source srcset="${poster}"></picture>
+    <a class="showtimesMovie_name" href="/movies/456/">Ёлки 13</a>
+    <div class="showtimes_formatGroup" data-format="2D">
+    <button class="showtimes_session session" data-param='{"uid":"${id}"}'>
+    <span class="session_time">${time}</span><span class="session_price">от 450 ₽</span></button></div></div></article>`;
+  const sessions = source.parse(day('2026-12-31', 12, '13:00') + day('2027-01-01', 13, '14:30'), url);
+  assert.deepEqual(sessions.map(({ date, time, priceLabel, sessionKey }) => [date, time, priceLabel, sessionKey]), [
+    ['2026-12-31', '13:00', 'от 450 ₽', '12'], ['2027-01-01', '14:30', 'от 450 ₽', '13'],
+  ]);
+  assert.equal(sessions[0].sourceUrl, 'https://www.kinoafisha.info/russia/ryazan/movies/456/');
+  assert.equal(sessions[0].imageUrl, poster.replace('120x180', '400x600').replace(/\.webp$/, ''));
+  assert.equal(source.parse(day('2027-01-01', 13, '14:30').replace('static.kinoafisha.info', 'unrelated.example'), url)[0].imageUrl, '');
+});
 const [dramaPage] = drama.pages('2026-12-08');
 const [philharmonicPage] = philharmonic.pages('2026-12-08');
 
 test('source schedule spans the current month and two upcoming months', () => {
-  for (const source of liveSources.filter(({ morePages }) => !morePages)) {
+  for (const source of [drama, philharmonic]) {
     const pages = source.pages('2026-12-31');
     assert.deepEqual(pages.map(({ month }) => month), ['2026-12', '2027-01', '2027-02']);
     assert.ok(pages.every(({ url }) => new URL(url).origin === source.origin));

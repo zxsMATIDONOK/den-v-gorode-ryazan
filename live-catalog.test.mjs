@@ -56,7 +56,7 @@ test('import covers successive months and keeps the last snapshot on failure', a
 test('source windows and the upcoming filter use Moscow dates across the New Year', () => {
   const today = moscowDay(new Date('2026-12-31T21:00:00Z'));
   assert.equal(today, '2027-01-01');
-  for (const source of liveSources.filter(({ morePages }) => !morePages)) {
+  for (const source of liveSources.filter(({ id }) => id === 'drama' || id === 'philharmonic')) {
     assert.deepEqual(source.pages('2026-12-08').map(({ month }) => month), ['2026-12', '2027-01', '2027-02']);
   }
   const events = [{ date: '2026-12-31' }, { date: today }, { date: '2027-02-01' }];
