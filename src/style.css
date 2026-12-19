@@ -93,11 +93,13 @@ h2 { font-size: clamp(1.9rem, 3.1vw, 3rem); font-weight: 760; letter-spacing: -.
 .event-card:has(.poster-empty) .card-age { display: inline; }
 .poster-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 220ms ease-out; }
 .poster.portrait-photo .poster-photo { object-position: center 32%; }
+.poster.film-poster .poster-photo { object-fit: contain; object-position: center; }
 .showcase { display: grid; gap: 16px; }
 .showcase.with-previews { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .feature { display: flex; align-items: end; position: relative; min-height: clamp(330px, 27vw, 400px); overflow: hidden; isolation: isolate; border-radius: 17px; background: var(--dark); color: white; }
 .feature-art { position: absolute; inset: 0; }
 .feature-art .poster { position: absolute; inset: 0; }
+.feature-art .film-poster .poster-photo { object-position: right center; }
 .feature-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #131424ec, #1314248f 51%, #13142410 100%), linear-gradient(0deg, #131424a6, transparent 62%); }
 .feature-copy { position: relative; display: grid; justify-items: start; gap: 12px; padding: clamp(24px, 3vw, 42px); }
 .feature-label { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid #fff5; border-radius: 7px; background: #141626c7; color: #eef0ff; font-size: .9rem; font-weight: 720; }
@@ -115,7 +117,7 @@ h2 { font-size: clamp(1.9rem, 3.1vw, 3rem); font-weight: 760; letter-spacing: -.
 .preview-card h3 { font-size: clamp(1.35rem, 2.25vw, 2.1rem); letter-spacing: -.055em; overflow-wrap: anywhere; }
 @media (hover: hover) {
   .preview-card:hover { transform: translateY(-2px); border-color: var(--accent); }
-  .preview-card:hover .poster::before, .preview-card:hover .poster:not(.portrait-photo) .poster-photo { scale: 1.04; }
+  .preview-card:hover .poster::before, .preview-card:hover .poster:not(.portrait-photo, .film-poster) .poster-photo { scale: 1.04; }
 }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 45px; max-width: 100%; padding: 9px 16px; border: 1px solid transparent; border-radius: 9px; white-space: normal; font-weight: 690; transition: background-color 140ms ease, transform 140ms ease; }
 .button:hover { transform: translateY(-2px); }
@@ -131,17 +133,19 @@ h2 { font-size: clamp(1.9rem, 3.1vw, 3rem); font-weight: 760; letter-spacing: -.
 .section-heading .button { flex-shrink: 0; }
 .event-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px clamp(12px, 1.65vw, 22px); }
 .event-grid.portrait-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+.event-grid:not(.portrait-grid):has(.film-poster) { align-items: start; }
 .event-card { display: flex; position: relative; min-width: 0; border-radius: 16px; background: var(--panel); transition: transform 140ms ease; }
 .card-content { display: flex; flex: 1; flex-direction: column; min-width: 0; padding-bottom: 15px; border: 1px solid var(--line); border-radius: inherit; transition: border-color 140ms ease; }
 .card-content > :not(.card-image) { margin-inline: 15px; }
 .card-image { display: block; position: relative; flex: none; overflow: hidden; min-width: 0; aspect-ratio: 16 / 9; border-radius: 15px 15px 0 0; }
-.portrait-grid .card-image { aspect-ratio: 2 / 3; }
+.portrait-grid .card-image, .card-image:has(.film-poster) { aspect-ratio: 2 / 3; }
+.card-image .film-poster, .preview-card > .film-poster { background: var(--surface); }
 .card-image .poster { position: absolute; inset: 0; }
 .event-card:focus-within .card-content { border-color: var(--accent); }
 @media (hover: hover) {
   .event-card:hover { transform: translateY(-2px); }
   .event-card:hover .card-content { border-color: #a6afea; }
-  .event-card:hover .poster::before, .event-card:hover .poster:not(.portrait-photo) .poster-photo { scale: 1.04; }
+  .event-card:hover .poster::before, .event-card:hover .poster:not(.portrait-photo, .film-poster) .poster-photo { scale: 1.04; }
 }
 .age-badge, .save { position: absolute; top: 10px; width: 44px; height: 44px; border-radius: 10px; }
 .age-badge { display: grid; left: 10px; place-items: center; background: #141626df; color: white; font-size: .875rem; font-variant-numeric: tabular-nums; font-weight: 660; }
@@ -305,5 +309,5 @@ main > .empty { margin-top: 48px; }
   *, *::before, *::after { transition: none !important; }
   .event-card:hover, .preview-card:hover, .button:hover { transform: none; }
   .event-card:hover .poster::before, .preview-card:hover .poster::before { scale: 1.012; }
-  .event-card:hover .poster:not(.portrait-photo) .poster-photo, .preview-card:hover .poster:not(.portrait-photo) .poster-photo { scale: 1; }
+  .event-card:hover .poster:not(.portrait-photo, .film-poster) .poster-photo, .preview-card:hover .poster:not(.portrait-photo, .film-poster) .poster-photo { scale: 1; }
 }

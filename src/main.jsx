@@ -47,7 +47,7 @@ function Poster({ image, media, category, className = '', priority = false }) {
   const showPhoto = photo && photo !== failedPhoto;
   const portrait = media?.portrait || (photo && photo === portraitPhoto);
   const photoClass = showPhoto ? ' has-photo' + (portrait ? ' portrait-photo' : '') : category ? ' poster-empty' : '';
-  return <div className={'poster ' + className + photoClass}
+  return <div className={'poster ' + className + photoClass + (category === 'film' ? ' film-poster' : '')}
     style={{ '--col': image % 2, '--row': Math.floor(image / 2) }}>
     {showPhoto && <img src={photo.startsWith('/') ? pathPrefix + photo : photo} className="poster-photo" alt="" width={media.width} height={media.height} loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined} referrerPolicy="no-referrer" decoding="async"
