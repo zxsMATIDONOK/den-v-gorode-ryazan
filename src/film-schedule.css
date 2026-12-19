@@ -50,6 +50,7 @@
   text-underline-offset: 3px;
 }
 .film-schedule-note { margin: 12px 0; color: var(--muted); }
+.film-schedule-source { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .film-schedule-venues {
   display: grid;
   border: 1px solid var(--line);

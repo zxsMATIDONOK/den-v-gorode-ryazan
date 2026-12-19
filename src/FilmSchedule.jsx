@@ -11,8 +11,7 @@ function sessionSource(slot) {
   try {
     const url = new URL(slot.source_url);
     if (url.protocol !== 'https:' || url.username || url.password) return null;
-    if (url.hostname === 'www.kinoafisha.info') url.hash = 'submenu';
-    return url.href;
+    return url;
   } catch {
     return null;
   }
@@ -55,6 +54,9 @@ export default function FilmSchedule({ sessions, initialDate, initialVenue, even
   const dates = showingPast ? past : upcoming;
   const date = dates.includes(pickedDate) ? pickedDate : dates[0];
   const cinemas = groupByCinema(venueSessions.filter((slot) => slot.date === date));
+  const kinoafishaSchedule = venueSessions.filter((slot) => slot.date === date)
+    .map(sessionSource).find((url) => url?.hostname === 'www.kinoafisha.info');
+  if (kinoafishaSchedule) kinoafishaSchedule.hash = 'submenu';
   useEffect(() => {
     const strip = dateStrip.current;
     const selected = strip?.querySelector('[aria-pressed="true"]');
@@ -87,6 +89,9 @@ export default function FilmSchedule({ sessions, initialDate, initialVenue, even
     {upcoming.length > 0 && past.length > 0 && <button type="button" className="film-schedule-archive"
       onClick={() => setPastSelected(!showingPast)}>{showingPast ? 'К ближайшим сеансам' : 'Прошедшие сеансы'}</button>}
     {showingPast && <p className="film-schedule-note">Сеансы на выбранную дату уже прошли.</p>}
+    {kinoafishaSchedule && <p className="film-schedule-note">
+      <a className="film-schedule-source" href={kinoafishaSchedule.href} target="_blank" rel="noreferrer">Расписание на Киноафише</a>
+    </p>}
     {cinemas.length === 0 ? <p className="film-schedule-note" role="status">
       {date ? 'В выбранном кинотеатре на эту дату сеансов нет.' : 'Сеансы пока не опубликованы.'}
     </p> : <div className="film-schedule-venues" aria-label={fullDate.format(newDate(date))}>
@@ -104,7 +109,7 @@ export default function FilmSchedule({ sessions, initialDate, initialVenue, even
                 const price = eventPrice(slot);
                 const time = <time dateTime={slot.date + 'T' + slot.time + ':00+03:00'}>{slot.time}</time>;
                 return <li key={key}>
-                  {source ? <a href={source} target="_blank" rel="noreferrer" className="film-session-time"
+                  {source && source.hostname !== 'www.kinoafisha.info' ? <a href={source.href} target="_blank" rel="noreferrer" className="film-session-time"
                     aria-label={`Расписание у источника. ${cinema.venueName}, ${shortDate.format(newDate(slot.date))}, ${slot.time}${hall ? ', ' + hall : ''}, ${price}`}>{time}</a>
                     : <span className="film-session-time">{time}</span>}
                   <span>{price}</span>

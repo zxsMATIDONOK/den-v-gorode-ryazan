@@ -1,0 +1,70 @@
+{
+  "ryazan-drama": {
+    "file": "https://aif-s3.aif.ru/images/005/590/f7327762d8c28d53e989d78ec3d1e062.jpg",
+    "source": "https://rzn.aif.ru/culture/1454426"
+  },
+  "ryazan-philharmonic": {
+    "file": "https://static.gtrkoka.ru/static/data/cache/images/news/share/a/a4/a446aa3000bbf84007cacadc56c0c08c/a446aa3000bbf84007cacadc56c0c08c.jpg",
+    "source": "https://www.gtrkoka.ru/news/2024/08/14/v-rjazanskoj-filarmonii-provedut-remont.html"
+  },
+  "olympic-ryazan": {
+    "file": "https://www.vhlru.ru/upload/iblock/71a/%D1%80%D1%8F%D0%B7%D0%B0%D0%BD%D1%8C.jpg",
+    "source": "https://www.vhlru.ru/teams/378/"
+  },
+  "ryazan-childrens-library": {
+    "file": "https://cdn.culture.ru/images/015c6783-7d85-5844-8a6d-016cee38a3f7",
+    "source": "https://www.culture.ru/institutes/16250/ryazanskaya-oblastnaya-detskaya-biblioteka-im-b-i-zhavoronkova"
+  },
+  "pozhalostin-art-museum": {
+    "file": "https://idemvmuzei.ru/storage/museum/b4/03/0c/a2/b5/07/1c/b6/61.jpg",
+    "source": "https://idemvmuzei.ru/en/catalog/museum/razanskij-gosudarstvennyj-oblastnoj-hudozestvennyj-muzej-im-i-p-pozalostina"
+  },
+  "pozhalostin-house-museum": {
+    "file": "https://cdn.culture.ru/images/6e58f564-8193-5ae6-b4e1-c2ffee9d13d9",
+    "source": "https://www.culture.ru/institutes/68770/dom-muzei-i-p-pozhalostina"
+  },
+  "mimd-ryazan": {
+    "file": "https://fs.tonkosti.ru/40/8k/408klfq6xcis880w88g4o480o.jpg",
+    "source": "https://tonkosti.ru/Музей_истории_молодежного_движения"
+  },
+  "ivanov-gallery": {
+    "file": "https://cdn.culture.ru/c/662853.884x442.jpg",
+    "source": "https://www.culture.ru/institutes/11418/kartinnaya-galereya-viktor-ivanov-i-zemlya-ryazanskaya"
+  },
+  "madagascar-ryazan": {
+    "file": "https://victoriaplaza.ru/wp-content/uploads/2022/07/img_7882-scaled.jpg",
+    "source": "https://victoriaplaza.ru/shop/strana-madagaskariya/"
+  },
+  "vdnh-ryazan": {
+    "file": "https://ryazantourism.ru/api-v2/storage/image/chto-posmotret/1-3-resized.jpg",
+    "source": "https://ryazantourism.ru/idei-dlya-puteshestviya/chto-posmotret/19"
+  },
+  "formula-kino": {
+    "file": "https://s1.kinoteatr.ru/upload/c1/00/00/00/00/41.jpg",
+    "source": "https://kinoteatr.ru/raspisanie-kinoteatrov/rjazan/viktoria-plaza/about/"
+  },
+  "five-stars": {
+    "file": "https://5zvezd.ru/files/default/image?hash=887def253c0896d88a0d792c6c4cee5f&webp=0&width=1400",
+    "source": "https://5zvezd.ru/rzn/cinema"
+  },
+  "kinolux-bars": {
+    "file": "https://cdn4.rzn.info/data/image/afisha/place/533/980x400/bb539d7832156ba1631245140aa897bd.jpg",
+    "source": "https://m.rzn.info/afisha/places/cinema/kinolyuks.html",
+    "fallbackFile": "https://mediaryazan.ru/upload/iblock/4c1/0218.jpg",
+    "fallbackSource": "https://mediaryazan.ru/spravochnik/detail/124977.html"
+  },
+  "kinolux-malina": {
+    "file": "https://avatars.mds.yandex.net/get-altay/10111752/2a0000018df0ff1447aa87591bda9a3b71f8/XXXL",
+    "source": "https://yandex.com/maps/org/kinolyuks/173997056650/gallery/",
+    "fallbackFile": "https://mediaryazan.ru/upload/iblock/13f/int4.png_Thumbnail0.jpg",
+    "fallbackSource": "https://mediaryazan.ru/spravochnik/detail/124955.html"
+  },
+  "kinomax-premier": {
+    "file": "https://avatars.mds.yandex.net/get-altay/15294995/2a000001990eab0cf8a4cbfdc133435518b1/XXL_height",
+    "source": "https://yandex.com/maps/org/kinomaks_imax_zal_2/210902357624/"
+  },
+  "luxor-cruise": {
+    "file": "https://s5.afisha.ru/mediastorage/45/f0/2d1d0a82e2074a5682364ca6f045.jpg",
+    "source": "https://www.afisha.ru/ryazan/cinema/lyuksor-kruiz-4677/"
+  }
+}

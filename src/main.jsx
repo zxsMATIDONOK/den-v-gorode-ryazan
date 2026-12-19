@@ -8,6 +8,7 @@ import { deduplicateFilmSessions, eventKey, filterEvents, groupEvents, legacyEve
 import FilmSchedule from './FilmSchedule.jsx';
 import eventPhotos from './event-photos.json';
 import postersBySource from './event-posters-by-source.json';
+import venuePhotos from './venue-photos.json';
 import './style.css';
 import './navigation.css';
 
@@ -63,20 +64,20 @@ function offsetDate(days, key) {
   return dateKey(value);
 }
 
-function Poster({ image, media, category, className = '', priority = false, backdrop = false }) {
+function Poster({ media, category, className = '', priority = false, backdrop = false }) {
   const photo = media?.file;
   const [failedPhoto, setFailedPhoto] = useState(null);
   const [retryPhoto, setRetryPhoto] = useState(null);
   const [portraitPhoto, setPortraitPhoto] = useState(null);
   const smallerPoster = photo?.startsWith('https://static.kinoafisha.info/k/movie_posters/canvas/400x600/')
     ? photo.replace('/canvas/400x600/', '/canvas/120x180/').replace(/\.jpg\.webp$/, '.jpg') : null;
-  const displayedPhoto = retryPhoto === photo ? smallerPoster : photo;
+  const fallbackPhoto = media?.fallbackFile ?? smallerPoster;
+  const displayedPhoto = retryPhoto === photo ? fallbackPhoto : photo;
   const photoSrc = displayedPhoto?.startsWith('/') ? pathPrefix + displayedPhoto : displayedPhoto;
   const showPhoto = displayedPhoto && displayedPhoto !== failedPhoto;
   const portrait = media?.portrait || (photo && photo === portraitPhoto);
-  const photoClass = showPhoto ? ' has-photo' + (portrait ? ' portrait-photo' : '') : category ? ' poster-empty' : '';
-  return <div className={'poster ' + className + photoClass + (category === 'film' ? ' film-poster' : '')}
-    style={{ '--col': image % 2, '--row': Math.floor(image / 2) }}>
+  const photoClass = showPhoto ? ' has-photo' + (portrait ? ' portrait-photo' : '') : ' poster-empty';
+  return <div className={'poster ' + className + photoClass + (category === 'film' ? ' film-poster' : '')}>
     {showPhoto && backdrop && <img className="poster-backdrop" src={photoSrc} alt="" aria-hidden="true"
       loading="lazy" decoding="async" referrerPolicy="no-referrer" />}
     {showPhoto && <img src={photoSrc} className="poster-photo" alt="" width={media.width} height={media.height} loading={priority ? 'eager' : 'lazy'}
@@ -85,7 +86,7 @@ function Poster({ image, media, category, className = '', priority = false, back
         if (!media.portrait && naturalHeight > naturalWidth) setPortraitPhoto(photo);
       }}
       onError={() => {
-        if (smallerPoster && displayedPhoto === photo) setRetryPhoto(photo);
+        if (fallbackPhoto && displayedPhoto === photo) setRetryPhoto(photo);
         else setFailedPhoto(displayedPhoto);
       }} />}
   </div>;
@@ -211,7 +212,7 @@ function EventGrid({ events, saved, toggle, day, venue }) {
     <article className="event-card" key={event.key}>
       <a className="card-content" href={eventPageUrl(event, { day, venue })} aria-labelledby={'title-' + event.id}>
         <div className="card-image">
-          <Poster image={event.image} media={event.media} category={event.category} backdrop={mixedPosters && event.category === 'film'} />
+          <Poster media={event.media} category={event.category} backdrop={mixedPosters && event.category === 'film'} />
           {event.age >= 0 && <span className="age-badge">{event.age}+</span>}
         </div>
         <div className="card-meta"><span>{event.categoryName}</span><span><time dateTime={eventDateTime(event)}>{dayLabel(event.date)}, {event.time}</time></span>
@@ -258,7 +259,7 @@ function Home({ events, saved, toggle, today }) {
     </section>
     {featured && <section className={'showcase' + (previews.length ? ' with-previews' : '')} aria-label="В центре внимания">
       <a className="feature" href={routeUrl('/event/' + featured.id)} aria-labelledby="feature-title">
-        <div className="feature-art"><Poster image={featured.image} media={featured.media} category={featured.category} priority /></div>
+        <div className="feature-art"><Poster media={featured.media} category={featured.category} priority /></div>
         <div className="feature-copy">
           <p className="feature-label"><Sparkles size={15} aria-hidden="true" /> В центре внимания</p>
           <div>
@@ -272,7 +273,7 @@ function Home({ events, saved, toggle, today }) {
       </a>
       {previews.length > 0 && <div className="feature-previews">
         {previews.map((event) => <a className="preview-card" key={event.id} href={routeUrl('/event/' + event.id)}>
-          <Poster image={event.image} media={event.media} category={event.category} />
+          <Poster media={event.media} category={event.category} />
           <div className="preview-copy">
             <p className="preview-category">{event.categoryName}</p>
             <h3>{eventTitle(event)}</h3>
@@ -308,7 +309,7 @@ function StatusPage({ code }) {
   </section>;
 }
 
-function Catalog({ events, categories, venues, category, setCategory, saved, toggle }) {
+function Catalog({ events, categories, venues, category, setCategory, saved, toggle, today }) {
   const [query, setQuery] = useState(params.get('q') || '');
   const [day, setDay] = useState(() => validateDay(params.get('date')));
   const [venue, setVenue] = useState(() => venues.find(({ id }) => id === params.get('venue'))?.id ?? '');
@@ -319,7 +320,7 @@ function Catalog({ events, categories, venues, category, setCategory, saved, tog
   const matches = filterEvents(events, { query: search, category, day, venue, free });
   const upcoming = matches.filter((event) => !event.past);
   const archive = matches.filter((event) => event.past).reverse();
-  const showArchive = day || includePast || !upcoming.length;
+  const showArchive = includePast || Boolean(day && day < today);
   const visible = groupEvents(showArchive ? [...upcoming, ...archive] : upcoming);
   const visibleKeys = new Set(visible.map((event) => event.key));
   const archived = showArchive ? [] : groupEvents(archive).filter((event) => !visibleKeys.has(event.key));
@@ -348,7 +349,7 @@ function Catalog({ events, categories, venues, category, setCategory, saved, tog
     <p className="results" aria-live="polite">Найдено событий: {visible.length}</p>
     {visible.length ? <EventGrid events={visible} saved={saved} toggle={toggle} day={day} venue={venue} />
       : <Empty title="Событий не найдено" text="Попробуйте изменить запрос, дату или категорию." />}
-    {!showArchive && (category || venue || search) && archived.length > 0 && <details className="catalog-archive">
+    {!showArchive && hasFilters && archived.length > 0 && <details className="catalog-archive">
       <summary>Прошедшие события ({archived.length})</summary>
       <EventGrid events={archived} saved={saved} toggle={toggle} day={day} venue={venue} />
     </details>}
@@ -396,20 +397,31 @@ function Calendar({ events, saved, toggle, today }) {
   </section>;
 }
 
-function VenueList({ venues, events, today }) {
+function VenueList({ venues, events }) {
   return <section className="inner-page">
     <h1>Площадки<span className="title-dot">.</span></h1>
-    <p className="page-copy">Театры, галереи, киноклубы и пространства города.</p>
+    <p className="page-copy">Кинотеатры, театры, музеи и другие площадки Рязани.</p>
     <div className="event-grid">
-      {venues.map((venue) => <article className="venue-card event-card" key={venue.id}>
-        <a className="card-content" href={catalogUrl({ venue: venue.id })} aria-labelledby={'venue-' + venue.id}>
-          <div className="card-image"><Poster image={venue.image} /></div>
-          <p className="card-meta">{venue.type}</p>
-          <h3 id={'venue-' + venue.id}>{venue.name}</h3>
-          <p>{venue.description}</p>
-          <span className="button quiet">События площадки ({groupEvents(events.filter((event) => event.venue_id === venue.id && event.date >= today)).length})</span>
-        </a>
-      </article>)}
+      {venues.map((venue) => {
+        const venueEvents = events.filter((event) => event.venue_id === venue.id);
+        const upcoming = groupEvents(venueEvents.filter((event) => !event.past)).length;
+        const past = upcoming ? 0 : groupEvents(venueEvents).length;
+        const media = venuePhotos[venue.id];
+        let action = 'Смотреть расписание';
+        if (upcoming) action = `События площадки (${upcoming})`;
+        else if (past) action = `Прошедшие события (${past})`;
+
+        return <article className="venue-card event-card" key={venue.id}>
+          <a className="card-content" href={catalogUrl({ venue: venue.id, past: past ? '1' : '' })}
+            aria-labelledby={'venue-' + venue.id} aria-describedby={'venue-schedule-' + venue.id}>
+            <div className="card-image"><Poster media={media} /></div>
+            <p className="card-meta">{venue.type}</p>
+            <h3 id={'venue-' + venue.id}>{venue.name}</h3>
+            <p>{venue.description}</p>
+            <span className="button quiet" id={'venue-schedule-' + venue.id}>{action}</span>
+          </a>
+        </article>;
+      })}
     </div>
   </section>;
 }
@@ -452,7 +464,7 @@ function EventDetail({ event, sessions, saved, toggle }) {
           </div>
         </div>
         <div className="detail-visual">
-          <Poster image={event.image} media={media} category={event.category} className="detail-poster" priority />
+          <Poster media={media} category={event.category} className="detail-poster" priority />
         </div>
       </div>
       <FilmSchedule sessions={sessions} initialDate={params.get('date')} initialVenue={params.get('venue')} eventPrice={eventPrice} />
@@ -480,7 +492,7 @@ function EventDetail({ event, sessions, saved, toggle }) {
         </div>
       </div>
       <div className="detail-visual">
-        <Poster image={event.image} media={event.media} category={event.category} className="detail-poster" priority />
+        <Poster media={event.media} category={event.category} className="detail-poster" priority />
       </div>
       <div className="about-event">
         {sessions.length > 1 && <section className="event-schedule" aria-labelledby="schedule-title">
@@ -539,7 +551,8 @@ function App() {
           const remotePhoto = event.image_url && (event.category === 'film'
             ? { file: event.image_url, width: 400, height: 600, portrait: true } : { file: event.image_url });
           const linkedPoster = postersBySource[event.source_url];
-          const media = eventPhotos[event.id] ?? photosByUrl.get(event.image_url) ?? (linkedPoster ? { file: linkedPoster } : remotePhoto);
+          const media = eventPhotos[event.id] ?? photosByUrl.get(event.image_url) ??
+            (linkedPoster ? { file: linkedPoster, portrait: event.category === 'film' } : remotePhoto);
           const date = event.scheduled_date || offsetDate(event.day_offset, day);
           return { ...event, date, past: date < day, categoryName: categoryNames.get(event.category),
             venueName: venue.name, venueDescription: venue.description, media };
