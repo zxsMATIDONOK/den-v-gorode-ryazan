@@ -43,18 +43,25 @@ function offsetDate(days, key) {
 function Poster({ image, media, category, className = '', priority = false }) {
   const photo = media?.file;
   const [failedPhoto, setFailedPhoto] = useState(null);
+  const [retryPhoto, setRetryPhoto] = useState(null);
   const [portraitPhoto, setPortraitPhoto] = useState(null);
-  const showPhoto = photo && photo !== failedPhoto;
+  const smallerPoster = photo?.startsWith('https://static.kinoafisha.info/k/movie_posters/canvas/400x600/')
+    ? photo.replace('/canvas/400x600/', '/canvas/120x180/').replace(/\.jpg\.webp$/, '.jpg') : null;
+  const displayedPhoto = retryPhoto === photo ? smallerPoster : photo;
+  const showPhoto = displayedPhoto && displayedPhoto !== failedPhoto;
   const portrait = media?.portrait || (photo && photo === portraitPhoto);
   const photoClass = showPhoto ? ' has-photo' + (portrait ? ' portrait-photo' : '') : category ? ' poster-empty' : '';
   return <div className={'poster ' + className + photoClass + (category === 'film' ? ' film-poster' : '')}
     style={{ '--col': image % 2, '--row': Math.floor(image / 2) }}>
-    {showPhoto && <img src={photo.startsWith('/') ? pathPrefix + photo : photo} className="poster-photo" alt="" width={media.width} height={media.height} loading={priority ? 'eager' : 'lazy'}
+    {showPhoto && <img src={displayedPhoto.startsWith('/') ? pathPrefix + displayedPhoto : displayedPhoto} className="poster-photo" alt="" width={media.width} height={media.height} loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined} referrerPolicy="no-referrer" decoding="async"
       onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) => {
         if (!media.portrait && naturalHeight > naturalWidth) setPortraitPhoto(photo);
       }}
-      onError={() => setFailedPhoto(photo)} />}
+      onError={() => {
+        if (smallerPoster && displayedPhoto === photo) setRetryPhoto(photo);
+        else setFailedPhoto(displayedPhoto);
+      }} />}
   </div>;
 }
 
@@ -462,7 +469,10 @@ function App() {
       const day = moscowDay();
       setToday(day);
       try {
-        const response = await fetch(catalogEndpoint, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]) });
+        const response = await fetch(catalogEndpoint, {
+          cache: 'no-cache',
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
+        });
         if (!response.ok) throw new Error('Catalog unavailable');
         const body = await response.text();
         if (body === previousResponse && day === previousDay) return;
