@@ -1,0 +1,93 @@
+.film-schedule { margin-block: 36px 0; min-width: 0; scroll-margin-top: 20px; }
+.film-schedule-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; }
+.film-schedule-filter { display: grid; gap: 4px; min-width: 0; width: min(100%, 19rem); }
+.film-schedule-filter label { color: var(--muted); font-size: .86rem; font-weight: 650; }
+.film-schedule-filter select {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--panel);
+}
+.film-schedule-dates {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  margin: 14px -4px 12px;
+  padding: 5px 5px 9px;
+  scrollbar-width: thin;
+}
+.film-schedule-date {
+  display: grid;
+  flex: none;
+  min-width: 75px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--panel);
+  font-weight: 650;
+  text-align: center;
+  outline-offset: 2px;
+}
+.film-schedule-date > span { color: var(--muted); font-size: .8rem; font-weight: 500; }
+.film-schedule-date:hover { border-color: var(--accent); }
+.film-schedule-date[aria-pressed="true"] { border-color: var(--accent); color: var(--panel); background: var(--accent); }
+.film-schedule-date[aria-pressed="true"] > span { color: inherit; }
+.film-schedule-archive {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -4px 0 8px;
+  padding: 0;
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+  font-size: .92rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.film-schedule-note { margin: 12px 0; color: var(--muted); }
+.film-schedule-venues {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.film-cinema {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 14px 28px;
+  padding: 20px clamp(14px, 2.5vw, 26px);
+}
+.film-cinema + .film-cinema { border-top: 1px solid var(--line); }
+.film-cinema-place { min-width: 0; }
+.film-cinema-place h3 { font-size: 1.15rem; line-height: 1.25; text-wrap: pretty; }
+.film-cinema-place p { margin-top: 5px; color: var(--muted); font-size: .91rem; }
+.film-cinema-formats { display: grid; min-width: 0; gap: 13px; }
+.film-cinema-formats h4 { margin: 0 0 6px; color: var(--muted); font-size: .86rem; font-weight: 650; }
+.film-cinema-times { display: flex; flex-wrap: wrap; align-items: start; gap: 10px 8px; margin: 0; padding: 0; list-style: none; }
+.film-cinema-times li { display: grid; gap: 2px; min-width: 73px; text-align: center; }
+.film-session-time {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink);
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+  font-weight: 690;
+}
+a.film-session-time { color: var(--accent); background: var(--accent-soft); }
+a.film-session-time:hover { border-color: var(--accent); }
+.film-cinema-times li > span:not(.film-session-time) { color: var(--muted); font-size: .79rem; }
+
+@media (max-width: 640px) {
+  .film-schedule-header { align-items: start; }
+  .film-schedule-filter { width: 100%; }
+  .film-cinema { grid-template-columns: minmax(0, 1fr); }
+}

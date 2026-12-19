@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { eventKey, filterEvents, groupEvents, validateDay } from './filters.js';
+import { deduplicateFilmSessions, eventKey, filterEvents, groupEvents, legacyEventKey, validateDay, withFilmKeys } from './filters.js';
 
 const events = [
   {
@@ -53,4 +53,57 @@ test('one program card keeps each session and separate venues after filtering', 
   const dayGroups = groupEvents(filterEvents(rows, { day: '2026-11-22', venue: 'frame' }));
   assert.equal(dayGroups.length, 1);
   assert.deepEqual(dayGroups[0].sessions.map(({ time }) => time), ['12:00', '14:00']);
+});
+
+test('one film covers all cinemas and retains working venue and date filters', () => {
+  const film = { ...events[1], title: 'Ёлки-13', id: 'one', time: '12:00' };
+  const official = 'https://www.kinoafisha.info/russia/ryazan/movies/8385250/';
+  const rows = withFilmKeys([
+    film,
+    { ...film, id: 'two', venue_id: 'mirror', title: '«Ёлки 13»', source_url: official, media: { file: '/photo.jpg' } },
+    { ...film, id: 'three', venue_id: 'mirror', date: '2026-11-23', source_url: official + '#submenu' },
+  ]);
+  const [group] = groupEvents(rows);
+  assert.equal(groupEvents(rows).length, 1);
+  assert.deepEqual(group.sessions.map(({ id }) => id), ['one', 'two', 'three']);
+  assert.equal(group.media.file, '/photo.jpg');
+  assert.equal(eventKey(rows[0]), eventKey(rows[2]));
+  assert.equal(legacyEventKey(rows[0]), eventKey(film));
+  assert.deepEqual(groupEvents(filterEvents(rows, { day: '2026-11-22', venue: 'mirror' }))[0].sessions, [rows[1]]);
+});
+
+test('same-name films with different source IDs remain separate and unverified IDs cannot resolve a title', () => {
+  const film = { ...events[1], title: 'Один дома', id: 'original' };
+  const remake = { ...film, id: 'remake' };
+  const local = { ...film, id: 'local', venue_id: 'bars' };
+  const rows = withFilmKeys([
+    { ...film, source_url: 'https://www.kinoafisha.info/russia/ryazan/movies/5412785/' },
+    { ...remake, source_url: 'https://www.kinoafisha.info/russia/ryazan/movies/8363237/' },
+    { ...local, source_url: 'https://www.kinoafisha.info.example/russia/ryazan/movies/5412785/' },
+    events[0],
+  ]);
+  assert.equal(new Set(rows.slice(0, 3).map(eventKey)).size, 3);
+  assert.equal(eventKey(rows[2]), eventKey(withFilmKeys([local])[0]));
+  assert.equal(rows[3], events[0]);
+  assert.equal(eventKey(rows[3]), legacyEventKey(events[0]));
+});
+
+test('Bars keeps distinct halls and formats without an overlapping generic cinema session', () => {
+  const film = { ...events[1], venue_id: 'kinolux-bars', time: '12:00' };
+  const external = { ...film, source_url: 'https://www.kinoafisha.info/russia/ryazan/movies/8386399/', subtitle: '2D' };
+  const native = { ...film, source_url: 'https://glz.xn----jtbhhqcetr1b.xn--p1ai/films/example/' };
+  const rows = withFilmKeys([
+    { ...external, id: 'generic', media: { file: '/photo.jpg' } },
+    { ...native, id: 'hall-one', subtitle: 'Зал 1' },
+    { ...native, id: 'hall-two', subtitle: 'Зал 2' },
+    { ...external, id: 'three-d', subtitle: '3D' },
+    { ...external, id: 'later', time: '15:00' },
+    { ...external, id: 'other-venue', venue_id: 'mirror' },
+    { ...external, id: 'remake', source_url: 'https://www.kinoafisha.info/russia/ryazan/movies/5412785/', title: 'Одноимённый ремейк' },
+  ]);
+  const expected = ['hall-one', 'hall-two', 'three-d', 'later', 'other-venue'];
+  assert.deepEqual(deduplicateFilmSessions(rows).map(({ id }) => id), [...expected, 'remake']);
+  const [group] = groupEvents(rows);
+  assert.deepEqual(group.sessions.map(({ id }) => id), expected);
+  assert.equal(group.media.file, '/photo.jpg');
 });

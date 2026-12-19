@@ -223,6 +223,10 @@ main > .empty { margin-top: 48px; }
 .detail-poster .poster-photo { position: static; height: auto; object-fit: contain; }
 .detail-poster .poster-photo:not([width]) { aspect-ratio: auto 16 / 9; }
 .detail-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.film-detail .detail-grid { grid-template-areas: "copy visual"; grid-template-rows: auto; }
+.film-detail .detail-grid:has(.detail-visual .poster-empty) { grid-template-areas: "copy"; }
+.film-detail .detail-poster.portrait-photo { width: min(100%, 240px); }
+.film-detail-actions { margin-top: 20px; }
 .detail-info { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 14px 20px; margin: 22px 0 18px; padding-block: 15px; border-block: 1px solid var(--line); }
 .detail-info dt { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .9rem; }
 .detail-info dd { margin: 5px 0 0; font-weight: 700; overflow-wrap: anywhere; }
@@ -287,6 +291,7 @@ main > .empty { margin-top: 48px; }
   .inner-page { padding-top: 30px; }
   .calendar { padding: 13px; }
   .detail-grid { grid-template-areas: "copy" "visual" "about"; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 24px; }
+  .film-detail .detail-grid { grid-template-areas: "copy" "visual"; }
   .site-footer { margin-top: 45px; }
   .footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; padding-block: 26px 22px; }
   .footer-brand { grid-column: 1 / -1; }

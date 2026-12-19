@@ -5,9 +5,63 @@ function normalizeSearch(text) {
 const moscowDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' });
 export const moscowDay = (now = new Date()) => moscowDate.format(now);
 
-export function eventKey(event) {
+export function legacyEventKey(event) {
   const title = normalizeSearch(event.title).replace(/[«»“”"]/g, '').replace(/\s+/g, ' ').trim();
   return 'program:' + JSON.stringify([event.category, event.venue_id, title]);
+}
+
+export function eventKey(event) {
+  return event.filmKey ?? legacyEventKey(event);
+}
+
+function filmTitle(title) {
+  return normalizeSearch(title).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+function kinoafishaFilmId(event) {
+  return event.source_url?.match(/^https:\/\/www\.kinoafisha\.info\/russia\/ryazan\/movies\/(\d+)\/?(?:[?#].*)?$/)?.[1];
+}
+
+export function withFilmKeys(events) {
+  const idsByTitle = new Map();
+  for (const event of events) {
+    if (event.category !== 'film') continue;
+    const id = kinoafishaFilmId(event);
+    if (!id) continue;
+
+    const title = filmTitle(event.title);
+    const previous = idsByTitle.get(title);
+    idsByTitle.set(title, previous === undefined || previous === id ? id : null);
+  }
+
+  return events.map((event) => {
+    if (event.category !== 'film') return event;
+
+    const title = filmTitle(event.title);
+    const id = kinoafishaFilmId(event) ?? idsByTitle.get(title);
+    return { ...event, filmKey: id ? 'film:kinoafisha:' + id : 'film:title:' + title };
+  });
+}
+
+function filmScreeningKey(event) {
+  return JSON.stringify([eventKey(event), event.venue_id, event.date ?? event.scheduled_date, event.time]);
+}
+
+export function deduplicateFilmSessions(events) {
+  const nativeHalls = new Set();
+  for (const event of events) {
+    if (event.category === 'film' && event.venue_id === 'kinolux-bars' &&
+        event.source_url?.startsWith('https://glz.xn----jtbhhqcetr1b.xn--p1ai/films/') &&
+        /^зал\s+\d+$/i.test(event.subtitle?.trim())) {
+      nativeHalls.add(filmScreeningKey(event));
+    }
+  }
+  if (!nativeHalls.size) return events;
+
+  // Keep the cinema's hall-specific sessions over an overlapping generic listing.
+  return events.filter((event) => !(event.category === 'film' && event.venue_id === 'kinolux-bars' &&
+    kinoafishaFilmId(event) && /^(?:2d)?$/i.test(event.subtitle?.trim() ?? '') &&
+    nativeHalls.has(filmScreeningKey(event))));
 }
 
 export function groupEvents(events) {
@@ -21,6 +75,9 @@ export function groupEvents(events) {
     } else {
       groups.set(key, { ...event, key, sessions: [event] });
     }
+  }
+  for (const group of groups.values()) {
+    if (group.category === 'film') group.sessions = deduplicateFilmSessions(group.sessions);
   }
   return [...groups.values()];
 }
