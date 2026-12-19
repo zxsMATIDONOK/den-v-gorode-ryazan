@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import VenueMapLink from './VenueMapLink.jsx';
 import './film-schedule.css';
 
 const shortDate = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -99,6 +100,7 @@ export default function FilmSchedule({ sessions, initialDate, initialVenue, even
         <div className="film-cinema-place">
           <h3>{cinema.venueName}</h3>
           {cinema.venueDescription && <p>{cinema.venueDescription}</p>}
+          <VenueMapLink name={cinema.venueName} address={cinema.venueDescription} />
         </div>
         <div className="film-cinema-formats">
           {[...formats].map(([format, times]) => <div key={format}>

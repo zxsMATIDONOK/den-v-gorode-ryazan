@@ -4,11 +4,13 @@ import {
   ArrowLeft, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Clapperboard,
   Heart, Image, MapPin, Mic2, Palette, Search, Sparkles, Theater, Ticket, X,
 } from 'lucide-react';
-import { deduplicateFilmSessions, eventKey, filterEvents, groupEvents, legacyEventKey, moscowDay, validateDay, withFilmKeys } from './filters.js';
+import { catalogDateRange, deduplicateFilmSessions, eventKey, filterEvents, groupEvents, legacyEventKey, moscowDay, offsetDate, validateDay, withFilmKeys } from './filters.js';
 import FilmSchedule from './FilmSchedule.jsx';
+import VenueMapLink from './VenueMapLink.jsx';
 import eventPhotos from './event-photos.json';
 import postersBySource from './event-posters-by-source.json';
 import venuePhotos from './venue-photos.json';
+import pushkinEvents from './pushkin-events.json';
 import './style.css';
 import './navigation.css';
 
@@ -16,9 +18,10 @@ const photosByUrl = new Map(Object.values(eventPhotos).map((photo) => [photo.url
 const filmReleaseYears = { 'film:kinoafisha:5412785': 1990, 'film:kinoafisha:8363237': 2021 };
 const icons = { music: Mic2, theatre: Theater, art: Image, film: Clapperboard, workshop: Palette, city: Sparkles, family: BookOpen, show: Sparkles };
 const pathPrefix = import.meta.env.BASE_URL.slice(0, -1);
+const staticSite = Boolean(pathPrefix) || import.meta.env.MODE === 'static';
 const path = location.pathname.slice(pathPrefix.length).replace(/\/(?:index\.html)?$/, '') || '/';
-const routeUrl = (route) => pathPrefix + route + (pathPrefix && route !== '/' ? '/' : '');
-const catalogEndpoint = pathPrefix ? pathPrefix + '/catalog.json' : '/api/catalog';
+const routeUrl = (route) => pathPrefix + route + (staticSite && route !== '/' ? '/' : '');
+const catalogEndpoint = staticSite ? routeUrl('/') + 'catalog.json' : '/api/catalog';
 const pages = new Set(['/', '/catalog', '/calendar', '/venues', '/saved']);
 const params = new URLSearchParams(location.search);
 const date = (key) => new Date(key + 'T12:00:00Z');
@@ -27,6 +30,7 @@ const dayFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'lon
 const weekdayFormat = new Intl.DateTimeFormat('ru-RU', { weekday: 'short', timeZone: 'UTC' });
 const monthFormat = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const sessionPlural = new Intl.PluralRules('ru-RU');
+const dateShortcuts = { today: 'Сегодня', tomorrow: 'Завтра', weekend: 'Выходные' };
 const sessionLabel = (count) => count + ' ' + ({ one: 'сеанс', few: 'сеанса', many: 'сеансов', other: 'сеансов' })[sessionPlural.select(count)];
 const dayLabel = (key) => dayFormat.format(date(key));
 const eventDateTime = ({ date, time }) => date + 'T' + time + '+03:00';
@@ -56,12 +60,6 @@ function eventPageUrl(event, { day, venue } = {}) {
   if (event.category !== 'film') return url;
   const filters = new URLSearchParams(Object.entries({ date: day, venue }).filter(([, value]) => value));
   return filters.size ? url + '?' + filters : url;
-}
-
-function offsetDate(days, key) {
-  const value = date(key);
-  value.setUTCDate(value.getUTCDate() + days);
-  return dateKey(value);
 }
 
 function Poster({ media, venueId, category, className = '', priority = false, backdrop = false }) {
@@ -212,19 +210,20 @@ function SaveButton({ event, saved, toggle, large = false }) {
   </button>;
 }
 
-function EventGrid({ events, saved, toggle, day, venue }) {
+function EventGrid({ events, saved, toggle, day, venue, weekend = false }) {
   const portraitGrid = events.length > 0 && events.every((event) => event.category === 'film' || event.media?.portrait);
   const mixedPosters = !portraitGrid && events.some(({ category }) => category === 'film');
   const gridClass = 'event-grid' + (portraitGrid ? ' portrait-grid' : '') + (mixedPosters ? ' mixed-media-grid' : '');
   return <div className={gridClass}>{events.map((event) => (
     <article className="event-card" key={event.key}>
-      <a className="card-content" href={eventPageUrl(event, { day, venue })} aria-labelledby={'title-' + event.id}>
+      <a className="card-content" href={eventPageUrl(event, { day: weekend ? event.date : day, venue })} aria-labelledby={'title-' + event.id}>
         <div className="card-image">
           <Poster media={event.media} venueId={event.venue_id} category={event.category} backdrop={mixedPosters} />
           {event.age >= 0 && <span className="age-badge">{event.age}+</span>}
         </div>
         <div className="card-meta"><span>{event.categoryName}</span><span><time dateTime={eventDateTime(event)}>{dayLabel(event.date)}, {event.time}</time></span>
-          {event.sessions.length > 1 && <span>{event.category === 'film' ? sessionLabel(event.sessions.length) : 'Расписание'}</span>}</div>
+          {event.sessions.length > 1 && <span>{event.category === 'film' ? sessionLabel(event.sessions.length) : 'Расписание'}</span>}
+          {event.pushkinCard && <span className="pushkin-tag">Пушкинская карта</span>}</div>
         <h3 id={'title-' + event.id}>{eventTitle(event)}</h3>
         {event.past && <span className="past-event">Прошло</span>}
         <div className="card-bottom">
@@ -319,12 +318,16 @@ function StatusPage({ code }) {
 function Catalog({ events, categories, venues, category, setCategory, saved, toggle, today }) {
   const [query, setQuery] = useState(params.get('q') || '');
   const [day, setDay] = useState(() => validateDay(params.get('date')));
+  const [period, setPeriod] = useState(() => !day && Object.hasOwn(dateShortcuts, params.get('when')) ? params.get('when') : '');
   const [venue, setVenue] = useState(() => venues.find(({ id }) => id === params.get('venue'))?.id ?? '');
   const [free, setFree] = useState(params.get('free') === '1');
+  const [pushkin, setPushkin] = useState(params.get('pushkin') === '1');
   const [includePast, setIncludePast] = useState(params.get('past') === '1');
   const search = query.trim();
-  const hasFilters = search || category || day || venue || free || includePast;
-  const matches = filterEvents(events, { query: search, category, day, venue, free });
+  const dateRange = catalogDateRange(period, today);
+  const chosenDay = day || (dateRange.from === dateRange.through ? dateRange.from : '') || '';
+  const hasFilters = search || category || day || period || venue || free || pushkin || includePast;
+  const matches = filterEvents(events, { query: search, category, day, venue, free, pushkin, ...dateRange });
   const upcoming = matches.filter((event) => !event.past);
   const archive = matches.filter((event) => event.past).reverse();
   const showArchive = includePast || Boolean(day && day < today);
@@ -333,28 +336,36 @@ function Catalog({ events, categories, venues, category, setCategory, saved, tog
   const archived = showArchive ? [] : groupEvents(archive).filter((event) => !visibleKeys.has(event.key));
 
   useEffect(() => {
-    history.replaceState(null, '', catalogUrl({ q: search, category, date: day, venue, free: free ? '1' : '', past: includePast ? '1' : '' }));
-  }, [search, category, day, venue, free, includePast]);
+    history.replaceState(null, '', catalogUrl({
+      q: search, category, date: day, when: period, venue, free: free ? '1' : '',
+      pushkin: pushkin ? '1' : '', past: includePast ? '1' : '',
+    }));
+  }, [search, category, day, period, venue, free, pushkin, includePast]);
 
   function reset() {
-    setQuery(''); setCategory(''); setDay(''); setVenue(''); setFree(false); setIncludePast(false);
+    setQuery(''); setCategory(''); setDay(''); setPeriod(''); setVenue(''); setFree(false); setPushkin(false); setIncludePast(false);
   }
 
   return <section className="inner-page">
     <h1>{categories.find(({ id }) => id === category)?.label ?? 'Все события'}<span className="title-dot">.</span></h1>
     <form className="filters" onSubmit={(event) => event.preventDefault()}>
+      <div className="quick-dates" role="group" aria-label="Быстрый выбор даты">
+        {Object.entries(dateShortcuts).map(([id, label]) => <button key={id} type="button" className="button quiet"
+          aria-pressed={period === id} onClick={() => { setDay(''); setPeriod(period === id ? '' : id); }}>{label}</button>)}
+      </div>
       <label>Поиск<input type="search" value={query} placeholder="Название или площадка" onChange={(event) => setQuery(event.target.value)} /></label>
       <label><span id="category-label">Категория</span><select aria-labelledby="category-label" value={category} onChange={(event) => setCategory(event.target.value)}><option value="">Все категории</option>
         {categories.map(({ id, label: name }) => <option key={id} value={id}>{name}</option>)}</select></label>
-      <label>Дата<input type="date" value={day} onChange={(event) => setDay(event.target.value)} /></label>
+      <label>Дата<input type="date" value={chosenDay} onChange={(event) => { setPeriod(''); setDay(validateDay(event.target.value)); }} /></label>
       <label><span id="venue-label">Площадка</span><select aria-labelledby="venue-label" value={venue} onChange={(event) => setVenue(event.target.value)}><option value="">Все площадки</option>
         {venues.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}</select></label>
       <label className="check"><input type="checkbox" checked={free} onChange={(event) => setFree(event.target.checked)} />Бесплатно</label>
+      <label className="check"><input type="checkbox" checked={pushkin} onChange={(event) => setPushkin(event.target.checked)} />Пушкинская карта</label>
       <label className="check"><input type="checkbox" checked={includePast} onChange={(event) => setIncludePast(event.target.checked)} />Включить прошедшие</label>
       {hasFilters && <button className="button quiet reset" type="button" onClick={reset}><X size={16} />Сбросить</button>}
     </form>
     <p className="results" aria-live="polite">Найдено событий: {visible.length}</p>
-    {visible.length ? <EventGrid events={visible} saved={saved} toggle={toggle} day={day} venue={venue} />
+    {visible.length ? <EventGrid events={visible} saved={saved} toggle={toggle} day={chosenDay} venue={venue} weekend={period === 'weekend'} />
       : <Empty title="Событий не найдено" text="Попробуйте изменить запрос, дату или категорию." />}
     {!showArchive && hasFilters && archived.length > 0 && <details className="catalog-archive">
       <summary>Прошедшие события ({archived.length})</summary>
@@ -418,14 +429,17 @@ function VenueList({ venues, events }) {
         else if (past) action = `Прошедшие события (${past})`;
 
         return <article className="venue-card event-card" key={venue.id}>
-          <a className="card-content" href={catalogUrl({ venue: venue.id, past: past ? '1' : '' })}
-            aria-labelledby={'venue-' + venue.id} aria-describedby={'venue-schedule-' + venue.id}>
+          <div className="card-content">
             <div className="card-image"><Poster venueId={venue.id} /></div>
             <p className="card-meta">{venue.type}</p>
             <h3 id={'venue-' + venue.id}>{venue.name}</h3>
-            <p>{venue.description}</p>
-            <span className="button quiet" id={'venue-schedule-' + venue.id}>{action}</span>
-          </a>
+            <div className="venue-location">
+              <p>{venue.description}</p>
+              <VenueMapLink name={venue.name} address={venue.description} />
+            </div>
+            <a className="button quiet venue-schedule-link" href={catalogUrl({ venue: venue.id, past: past ? '1' : '' })}
+              aria-describedby={'venue-' + venue.id}>{action}</a>
+          </div>
         </article>;
       })}
     </div>
@@ -444,6 +458,7 @@ function ScheduleDays({ sessions }) {
       <time dateTime={eventDateTime(slot)}>{slot.time}</time>
       {slot.category === 'film' && slot.subtitle && <span>{slot.subtitle}</span>}
       <span>{eventPrice(slot)}</span>
+      {slot.pushkinCard && <span>Пушкинская карта</span>}
       {!slot.past && slot.source_url && <a href={slot.source_url} target="_blank" rel="noreferrer"
         aria-label={`Анонс на ${dayLabel(day)}, ${slot.time}${slot.category === 'film' && slot.subtitle ? ', ' + slot.subtitle : ''}`}>Анонс</a>}
     </li>)}</ul>
@@ -461,7 +476,8 @@ function EventDetail({ event, sessions, saved, toggle }) {
       <a href={back} className="back"><ArrowLeft size={17} /> Все фильмы</a>
       <div className="detail-grid">
         <div className="detail-copy">
-          <div className="detail-meta"><span>{event.categoryName}</span>{event.age >= 0 && <span>{event.age}+</span>}{!upcoming.length && <span>Прошло</span>}</div>
+          <div className="detail-meta"><span>{event.categoryName}</span>{event.age >= 0 && <span>{event.age}+</span>}{!upcoming.length && <span>Прошло</span>}
+            {event.pushkinCard && <span className="pushkin-tag">Пушкинская карта</span>}</div>
           <h1>{eventTitle(event)}</h1>
           <p className="page-copy">{filmVenues(active)} · {filmPrice(active)}</p>
           <div className="detail-actions film-detail-actions">
@@ -481,7 +497,8 @@ function EventDetail({ event, sessions, saved, toggle }) {
     <a href={routeUrl('/catalog')} className="back"><ArrowLeft size={17} /> Все события</a>
     <div className="detail-grid">
       <div className="detail-copy">
-        <div className="detail-meta"><span>{event.categoryName}</span>{event.age >= 0 && <span>{event.age}+</span>}{event.past && <span>Прошло</span>}</div>
+        <div className="detail-meta"><span>{event.categoryName}</span>{event.age >= 0 && <span>{event.age}+</span>}{event.past && <span>Прошло</span>}
+          {event.pushkinCard && <span className="pushkin-tag">Пушкинская карта</span>}</div>
         <h1>{event.title}</h1>
         {event.subtitle && <p className="page-copy">{event.subtitle}</p>}
         <dl className="detail-info">
@@ -489,6 +506,7 @@ function EventDetail({ event, sessions, saved, toggle }) {
           <div className="detail-venue"><dt><MapPin size={18} /> Площадка</dt><dd>
             <a href={catalogUrl({ venue: event.venue_id })}>{event.venueName}</a>
             {event.source_url && <span className="venue-address">{event.venueDescription}</span>}
+            <VenueMapLink name={event.venueName} address={event.venueDescription} />
           </dd></div>
           <div><dt><Ticket size={18} /> Стоимость</dt><dd>{eventPrice(event)}</dd></div>
         </dl>
@@ -561,7 +579,7 @@ function App() {
             (linkedPoster ? { file: linkedPoster, portrait: event.category === 'film' } : remotePhoto);
           const date = event.scheduled_date || offsetDate(event.day_offset, day);
           return { ...event, date, past: date < day, categoryName: categoryNames.get(event.category),
-            venueName: venue.name, venueDescription: venue.description, media };
+            venueName: venue.name, venueDescription: venue.description, media, pushkinCard: pushkinEvents[event.source_url] === true };
         }));
         previousResponse = body;
         previousDay = day;

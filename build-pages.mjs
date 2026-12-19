@@ -18,7 +18,8 @@ try {
   await server.close();
 }
 
-const output = 'docs';
+const infinity = process.argv.includes('--infinity');
+const output = infinity ? 'dist' : 'docs';
 assert.ok(catalog.events.length > 0, 'Catalog must contain events');
 const routes = ['catalog', 'calendar', 'venues', 'saved', '403'];
 for (const { id } of catalog.events) {
@@ -31,5 +32,6 @@ for (const route of routes) {
 }
 await copyFile(join(output, 'index.html'), join(output, '404.html'));
 await writeFile(join(output, 'catalog.json'), JSON.stringify(catalog) + '\n');
-await writeFile(join(output, '.nojekyll'), '');
+if (infinity) await writeFile(join(output, '.htaccess'), 'ErrorDocument 404 /404.html\n');
+else await writeFile(join(output, '.nojekyll'), '');
 

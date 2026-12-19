@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { deduplicateFilmSessions, eventKey, filterEvents, groupEvents, legacyEventKey, validateDay, withFilmKeys } from './filters.js';
+import { catalogDateRange, deduplicateFilmSessions, eventKey, filterEvents, groupEvents, legacyEventKey, validateDay, withFilmKeys } from './filters.js';
 
 const events = [
   {
@@ -34,6 +34,22 @@ test('catalog URL dates must be real calendar days in ISO format', () => {
   for (const invalid of [null, '2026-02-29', '2026-13-01', '21.11.2026', '0000-01-01']) {
     assert.equal(validateDay(invalid), '');
   }
+});
+
+test('quick date ranges use Moscow calendar days and handle weekend and year boundaries', () => {
+  assert.deepEqual(catalogDateRange('today', '2026-12-19'), { from: '2026-12-19', through: '2026-12-19' });
+  assert.deepEqual(catalogDateRange('tomorrow', '2026-12-31'), { from: '2027-01-01', through: '2027-01-01' });
+  assert.deepEqual(catalogDateRange('weekend', '2026-12-31'), { from: '2027-01-02', through: '2027-01-03' });
+  assert.deepEqual(catalogDateRange('weekend', '2027-01-02'), { from: '2027-01-02', through: '2027-01-03' });
+  assert.deepEqual(catalogDateRange('weekend', '2027-01-03'), { from: '2027-01-03', through: '2027-01-03' });
+});
+
+test('the Pushkin Card filter includes only confirmed sessions inside the selected dates', () => {
+  const confirmed = { ...events[1], pushkinCard: true };
+  const later = { ...confirmed, date: '2026-11-23' };
+  const rows = [events[0], events[1], confirmed, later];
+  assert.deepEqual(filterEvents(rows, { ...catalogDateRange('weekend', '2026-11-20'), pushkin: true }), [confirmed]);
+  assert.deepEqual(filterEvents(rows, { ...catalogDateRange('weekend', '2026-11-20'), pushkin: true, category: 'theatre' }), []);
 });
 
 test('one program card keeps each session and separate venues after filtering', () => {

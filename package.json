@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test catalog.test.mjs live-catalog.test.mjs live-catalog-sources.test.mjs src/filters.test.js",
-    "build:pages": "vite build --base=/den-v-gorode-ryazan/ --outDir docs --emptyOutDir && node build-pages.mjs"
+    "build:pages": "vite build --base=/den-v-gorode-ryazan/ --outDir docs --emptyOutDir && node build-pages.mjs",
+    "build:infinity": "vite build --base=/ --mode static --outDir dist --emptyOutDir && node build-pages.mjs --infinity"
   },
   "dependencies": {
     "lucide-react": "^1.77.0",

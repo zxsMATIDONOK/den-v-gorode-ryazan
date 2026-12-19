@@ -5,6 +5,26 @@ function normalizeSearch(text) {
 const moscowDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' });
 export const moscowDay = (now = new Date()) => moscowDate.format(now);
 
+export function offsetDate(days, key) {
+  const date = new Date(key + 'T12:00:00Z');
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export function catalogDateRange(period, today) {
+  if (period === 'today') return { from: today, through: today };
+  if (period === 'tomorrow') {
+    const tomorrow = offsetDate(1, today);
+    return { from: tomorrow, through: tomorrow };
+  }
+  if (period === 'weekend') {
+    const weekday = new Date(today + 'T12:00:00Z').getUTCDay();
+    if (weekday === 0) return { from: today, through: today };
+    return { from: offsetDate(6 - weekday, today), through: offsetDate(7 - weekday, today) };
+  }
+  return {};
+}
+
 export function legacyEventKey(event) {
   const title = normalizeSearch(event.title).replace(/[«»“”"]/g, '').replace(/\s+/g, ' ').trim();
   return 'program:' + JSON.stringify([event.category, event.venue_id, title]);
@@ -82,12 +102,13 @@ export function groupEvents(events) {
   return [...groups.values()];
 }
 
-export function filterEvents(events, { query = '', category = '', day = '', venue = '', free = false, from = '' } = {}) {
+export function filterEvents(events, { query = '', category = '', day = '', venue = '', free = false, from = '', through = '', pushkin = false } = {}) {
   const words = normalizeSearch(query).match(/[\p{L}\p{N}]+/gu) ?? [];
 
   return events.filter((event) => {
     if ((category && event.category !== category) || (day && event.date !== day) || (from && event.date < from)
-        || (venue && event.venue_id !== venue) || (free && event.price !== 0)) {
+        || (through && event.date > through) || (venue && event.venue_id !== venue) || (free && event.price !== 0)
+        || (pushkin && event.pushkinCard !== true)) {
       return false;
     }
 
