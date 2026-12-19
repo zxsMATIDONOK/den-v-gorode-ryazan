@@ -48,8 +48,8 @@
     "source": "https://5zvezd.ru/rzn/cinema"
   },
   "kinolux-bars": {
-    "file": "https://cdn4.rzn.info/data/image/afisha/place/533/980x400/bb539d7832156ba1631245140aa897bd.jpg",
-    "source": "https://m.rzn.info/afisha/places/cinema/kinolyuks.html",
+    "file": "https://avatars.mds.yandex.net/get-altay/16379675/2a0000019c48f4b50dc9d4575894e25e0ab1/XXXL",
+    "source": "https://yandex.com/maps/org/kinolux/84884372789/gallery/",
     "fallbackFile": "https://mediaryazan.ru/upload/iblock/4c1/0218.jpg",
     "fallbackSource": "https://mediaryazan.ru/spravochnik/detail/124977.html"
   },
