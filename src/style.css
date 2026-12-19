@@ -90,6 +90,7 @@ h2 { font-size: clamp(1.9rem, 3.1vw, 3rem); font-weight: 760; letter-spacing: -.
 .card-image:has(.poster-empty), .preview-card > .poster-empty, .detail-visual:has(.poster-empty), .card-age { display: none; }
 .preview-card:has(> .poster-empty) { grid-template-columns: minmax(0, 1fr); }
 .event-card:has(.poster-empty) .card-meta { min-height: 36px; margin-inline-end: 62px; align-items: center; }
+.event-card:has(.poster-empty) { align-self: start; }
 .event-card:has(.poster-empty) .card-age { display: inline; }
 .poster-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 220ms ease-out; }
 .poster.portrait-photo .poster-photo { object-position: center 32%; }

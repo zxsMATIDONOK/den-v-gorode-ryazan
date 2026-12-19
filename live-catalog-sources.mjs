@@ -185,7 +185,7 @@ function parseKinoafisha(html, url) {
       const sourceUrl = film.replace('/movies/', '/russia/ryazan/movies/');
       const poster = movie.match(/<picture class="showtimesMovie_poster\b[^>]*>\s*<source srcset="([^"]+)"/)?.[1];
       const imageUrl = sourceLink(poster?.replace('/canvas/120x180/', '/canvas/400x600/').replace(/\.jpg\.webp$/, '.jpg'), kinoafishaImages,
-        /^\/k\/movie_posters\/canvas\/400x600\/upload\/movie_posters\/(?:\d+\/)+\d+\.(?:jpg\.webp|jpg|webp)$/);
+        /^\/k\/movie_posters\/canvas\/400x600\/upload\/movie_posters\/(?:\d+\/)+[a-f\d]+\.(?:jpg\.webp|jpg|webp)$/i);
       for (const format of movie.split(/<div\s+class="showtimes_formatGroup"\s+data-format="/).slice(1)) {
         const subtitle = text(format.split('"', 1)[0]);
         const slots = format.split(/<(?:button|span|div|a)\b[^>]*class="showtimes_session\b[^"]*"/).slice(1);

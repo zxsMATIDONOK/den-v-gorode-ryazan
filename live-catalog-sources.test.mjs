@@ -27,7 +27,7 @@ const [drama, philharmonic] = liveSources;
 test('Kinoafisha reads films and separate screening dates across months', () => {
   const source = liveSources.find(({ venueId }) => venueId === 'kinolux-malina');
   const url = new URL(source.pages()[0].url);
-  const poster = 'https://static.kinoafisha.info/k/movie_posters/canvas/120x180/upload/movie_posters/1/2/3/456/789.jpg.webp';
+  const poster = 'https://static.kinoafisha.info/k/movie_posters/canvas/120x180/upload/movie_posters/1/2/3/456/c91bafb58635c0fd0f47db63716b50fb.jpg.webp';
   const day = (date, id, time) => `<article data-schedule-date="${date}">
     <div class="showtimes_item" data-ScheduleSearch-item="Ёлки 13">
     <picture class="showtimesMovie_poster picture"><source srcset="${poster}"></picture>
